@@ -1,0 +1,1727 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SummitCare Connection</title>
+<style>
+  :root {
+    --bg: #F1F5F9;
+    --surface: #FFFFFF;
+    --surface-alt: #F8FAFC;
+    --ink: #0F172A;
+    --muted: #64748B;
+    --line: #CBD5E1;
+    --navy: #0B1F3A;
+    --teal: #0F766E;
+    --teal-lt: #CCFBF1;
+    --blue: #0284C7;
+    --amber: #D97706;
+    --red: #DC2626;
+    --green: #16A34A;
+    --radius: 12px;
+    --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: var(--bg); color: var(--ink); font-size: 14px; line-height: 1.45; }
+  h1, h2, h3, h4 { margin: 0; font-weight: 800; letter-spacing: -0.015em; }
+  button, input, select, textarea { font-family: inherit; font-size: 0.9rem; }
+  input, select, textarea { width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: #FFF; color: var(--ink); }
+  input:focus, select:focus, textarea:focus { outline: 2px solid #0EA5E9; outline-offset: 1px; }
+  label { display: block; font-size: 0.78rem; font-weight: 700; color: var(--muted); margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.03em; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #E2E8F0; vertical-align: middle; }
+  th { background: var(--surface-alt); font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+  .mono { font-family: var(--mono); }
+  .small { font-size: 0.82rem; }
+  .xs { font-size: 0.73rem; }
+  .muted { color: var(--muted); }
+  .hidden { display: none !important; }
+  .flex { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .between { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .col { display: flex; flex-direction: column; gap: 8px; }
+  .mb-1 { margin-bottom: 6px; }
+  .mb-2 { margin-bottom: 12px; }
+  .mb-3 { margin-bottom: 18px; }
+  .mt-1 { margin-top: 6px; }
+  .mt-2 { margin-top: 12px; }
+  .p-2 { padding: 12px; }
+  .scroll-x { overflow-x: auto; max-width: 100%; }
+  .grid { display: grid; gap: 12px; }
+  .grid-2 { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+  .grid-3 { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+  .grid-4 { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+
+  /* Buttons */
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 8px 14px; border-radius: 8px; border: 1px solid transparent; font-weight: 700; cursor: pointer; transition: transform .08s ease, opacity .15s ease, background .15s ease; }
+  .btn:active { transform: translateY(1px); }
+  .btn-primary { background: var(--teal); color: #FFF; }
+  .btn-primary:hover { background: #115E59; }
+  .btn-navy { background: var(--navy); color: #FFF; }
+  .btn-aero { background: var(--blue); color: #FFF; }
+  .btn-amber { background: var(--amber); color: #FFF; }
+  .btn-danger { background: var(--red); color: #FFF; }
+  .btn-outline { background: #FFF; color: var(--ink); border-color: var(--line); }
+  .btn-outline:hover { background: var(--surface-alt); }
+  .btn-sm { padding: 5px 10px; font-size: 0.79rem; border-radius: 7px; }
+  .btn-xs { padding: 3px 8px; font-size: 0.73rem; border-radius: 6px; }
+
+  /* Cards & Badges */
+  .card { background: var(--surface); border: 1px solid #E2E8F0; border-radius: var(--radius); padding: 14px; box-shadow: var(--shadow); }
+  .badge { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; background: #E2E8F0; color: #334155; }
+  .b-green { background: #DCFCE7; color: #166534; }
+  .b-amber { background: #FEF3C7; color: #92400E; }
+  .b-red { background: #FEE2E2; color: #991B1B; }
+  .b-blue { background: #E0F2FE; color: #075985; }
+  .b-teal { background: var(--teal-lt); color: #115E59; }
+
+  /* Crash Banner & Toast */
+  #crash-banner { position: fixed; top: 0; left: 0; right: 0; z-index: 9999; background: #7F1D1D; color: #FFF; padding: 10px 14px; display: none; align-items: center; justify-content: space-between; gap: 10px; font-size: 0.85rem; }
+  #toast { position: fixed; top: 14px; right: 14px; z-index: 9000; background: var(--navy); color: #FFF; padding: 10px 16px; border-radius: 10px; font-weight: 700; font-size: 0.85rem; box-shadow: 0 8px 24px rgba(0,0,0,0.28); display: none; border-left: 4px solid #22D3EE; max-width: 92vw; }
+
+  /* Header & Nav */
+  .topbar { background: var(--navy); color: #FFF; padding: 10px 16px; position: sticky; top: 0; z-index: 500; box-shadow: 0 2px 12px rgba(0,0,0,0.18); }
+  .nav-bar { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+  .nav-btn { background: rgba(255,255,255,0.08); color: #E2E8F0; border: 1px solid rgba(255,255,255,0.14); padding: 6px 11px; border-radius: 8px; font-size: 0.8rem; font-weight: 700; cursor: pointer; }
+  .nav-btn.active { background: var(--teal); color: #FFF; border-color: #14B8A6; }
+  .nav-btn.ttmed-btn { border-color: #FF2A5F; color: #FF7A9C; background: rgba(11,16,23,0.85); }
+  .nav-btn.ttmed-btn.active { background: #FF2A5F; color: #FFF; box-shadow: 0 0 12px rgba(255,42,95,0.45); }
+  .sys-banner { background: #0284C7; color: #FFF; text-align: center; padding: 6px 12px; font-size: 0.8rem; font-weight: 700; }
+
+  /* App Body */
+  .container { max-width: 1280px; margin: 0 auto; padding: 14px 14px 128px 14px; }
+
+  /* Login Shell */
+  .auth-wrap { max-width: 920px; margin: 28px auto; padding: 0 14px 100px 14px; }
+  .logo-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(105px, 1fr)); gap: 8px; margin-bottom: 16px; }
+  .logo-tile { background: #FFF; border: 1px solid #E2E8F0; border-radius: 10px; padding: 8px 6px; text-align: center; }
+  .logo-tile svg { width: 46px; height: 42px; display: block; margin: 0 auto 4px auto; }
+
+  /* Zoll Monitor */
+  .zoll-wrap { background: #050B14; color: #E2E8F0; border: 2px solid #1E293B; border-radius: 12px; padding: 10px; }
+  .zoll-grid { display: grid; grid-template-columns: 1fr 180px; gap: 10px; }
+  @media (max-width: 720px) { .zoll-grid { grid-template-columns: 1fr; } }
+  #zoll-canvas { width: 100%; height: 170px; display: block; background: #02060D; border-radius: 8px; border: 1px solid #1E293B; }
+  .vital-box { background: #0B1220; border: 1px solid #1E293B; border-radius: 8px; padding: 6px 8px; display: flex; justify-content: space-between; align-items: baseline; }
+  .vital-val { font-family: var(--mono); font-size: 1.25rem; font-weight: 800; }
+
+  /* Illness Buttons */
+  .ill-btn { text-align: left; background: #FFF; border: 1px solid var(--line); border-radius: 10px; padding: 9px 10px; cursor: pointer; display: flex; flex-direction: column; gap: 2px; transition: border-color .15s, background .15s; }
+  .ill-btn.active { border-width: 2px; border-color: var(--red); background: #FEF2F2; }
+  .ill-btn.mild.active { border-color: var(--teal); background: #F0FDFA; }
+  .ill-btn.mod.active { border-color: var(--amber); background: #FFFBEB; }
+
+  /* Trauma Team (TT-MED) Cyberpunk Theme */
+  .ttmed-shell { background: linear-gradient(145deg, #0B1017 0%, #111926 60%, #0B1017 100%); color: #F8FAFC; border: 1px solid #00D2D3; border-radius: var(--radius); padding: 14px; box-shadow: 0 0 24px rgba(0,210,211,0.14); }
+  .ttmed-shell.alert-active { border-color: #FF2A5F; box-shadow: 0 0 28px rgba(255,42,95,0.38); }
+  .ttmed-card { background: #0F1621; color: #F1F5F9; border: 1px solid #1E293B; border-left: 3px solid #00D2D3; border-radius: 10px; padding: 12px; }
+  .ttmed-card.extraction { border-left-color: #FF2A5F; box-shadow: inset 0 0 18px rgba(255,42,95,0.14); }
+  .ttmed-sla { font-family: var(--mono); font-size: 1.35rem; font-weight: 800; letter-spacing: 0.06em; color: #FF2A5F; background: rgba(255,42,95,0.14); border: 1px solid #FF2A5F; border-radius: 8px; padding: 4px 12px; }
+  .ttmed-sla.standby { color: #00D2D3; background: rgba(0,210,211,0.1); border-color: #00D2D3; }
+  .ttmed-lz-btn { background: #0F1621; color: #E2E8F0; border: 1px solid #334155; border-radius: 8px; padding: 6px 10px; font-size: 0.78rem; font-weight: 700; cursor: pointer; }
+  .ttmed-lz-btn.active { background: #00D2D3; color: #0B1017; border-color: #00D2D3; }
+  .tt-plat { background: #E0F2FE; color: #0369A1; border: 1px solid #00D2D3; }
+  .tt-gold { background: #FEF3C7; color: #92400E; border: 1px solid #F59E0B; }
+  .tt-silv { background: #E2E8F0; color: #334155; border: 1px solid #94A3B8; }
+  .tt-std  { background: #1E293B; color: #CBD5E1; border: 1px solid #475569; }
+
+  /* Audio Dock */
+  .audio-dock { position: fixed; bottom: 0; left: 0; right: 0; z-index: 600; background: #061324; color: #E2E8F0; border-top: 2px solid #0F766E; padding: 8px 14px; font-size: 0.76rem; }
+  .audio-row { max-width: 1280px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .audio-dock input[type="range"] { width: 78px; padding: 0; accent-color: #14B8A6; }
+  .sting-pulse { animation: pulseRed 0.45s ease-in-out 3; }
+  @keyframes pulseRed { 0%,100% { box-shadow: 0 0 0 0 rgba(220,38,38,0); } 50% { box-shadow: 0 0 0 8px rgba(220,38,38,0.55); } }
+
+  /* Diagnostic Scan Screen */
+  #scan-canvas { width: 100%; height: 150px; background: #030712; border-radius: 8px; border: 1px solid #334155; display: block; }
+  .code-block { background: #0B1220; color: #D8E6F3; font-family: var(--mono); font-size: 0.75rem; padding: 10px; border-radius: 8px; overflow-x: auto; white-space: pre; }
+</style>
+</head>
+<body>
+<div id="crash-banner">
+  <span id="crash-msg">A runtime error occurred.</span>
+  <div class="flex">
+    <button class="btn btn-sm btn-outline" id="crash-dismiss">Dismiss</button>
+    <button class="btn btn-sm btn-danger" id="crash-reset">Reset Local Cache</button>
+  </div>
+</div>
+<div id="toast"></div>
+<div id="app"></div>
+<div id="audio-dock-root"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ==================== 1. CRASH BOUNDARY ==================== */
+  function showCrash(msg) {
+    try {
+      var el = document.getElementById("crash-banner");
+      var m = document.getElementById("crash-msg");
+      if (el && m) { m.textContent = "Recovery Notice: " + String(msg || "Unknown error"); el.style.display = "flex"; }
+    } catch (e) {}
+  }
+  window.onerror = function (message, source, lineno) {
+    showCrash(message + (lineno ? " (line " + lineno + ")" : ""));
+    return false;
+  };
+  window.addEventListener("unhandledrejection", function (ev) {
+    showCrash(ev && ev.reason ? (ev.reason.message || String(ev.reason)) : "Unhandled promise rejection");
+  });
+  document.addEventListener("click", function (ev) {
+    var t = ev.target;
+    if (!t) return;
+    if (t.id === "crash-dismiss") { var b = document.getElementById("crash-banner"); if (b) b.style.display = "none"; }
+    if (t.id === "crash-reset") {
+      try { localStorage.removeItem("summitcare_connection_v4_state"); } catch (e) {}
+      location.reload();
+    }
+  });
+
+  /* ==================== 2. SAFE HELPERS & PURE-JS SHA-256 ==================== */
+  var STORAGE_KEY = "summitcare_connection_v4_state";
+  var DEFAULT_CF_URL = "https://summitcareworker.14mpotts.workers.dev";
+  var DEFAULT_CF_KEY = "summitcare_state";
+
+  function esc(v) {
+    return String(v == null ? "" : v)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+  function uid(prefix) { return (prefix || "id") + "_" + Math.random().toString(36).slice(2, 9) + "_" + Date.now().toString(36).slice(-4); }
+  function nowIso() { return new Date().toISOString(); }
+  function fmtTime(iso) { try { return new Date(iso).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" }); } catch (e) { return ""; } }
+  function fmtMMSS(sec) { var s = Math.max(0, Math.floor(Number(sec) || 0)); var m = Math.floor(s / 60); var r = s % 60; return (m < 10 ? "0" : "") + m + ":" + (r < 10 ? "0" : "") + r; }
+  function toast(msg) {
+    var el = document.getElementById("toast");
+    if (!el) return;
+    el.textContent = String(msg || "");
+    el.style.display = "block";
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function () { el.style.display = "none"; }, 3400);
+  }
+  function safeGetStorage(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function safeSetStorage(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }
+
+  // Pure-JS SHA-256 (works on file://, HTTP, HTTPS, and sandboxed iframes)
+  function sha256(ascii) {
+    function rrot(v, a) { return (v >>> a) | (v << (32 - a)); }
+    var maxWord = Math.pow(2, 32);
+    var result = "";
+    var words = [];
+    var asciiBitLength = ascii.length * 8;
+    var hash = sha256.h = sha256.h || [];
+    var k = sha256.k = sha256.k || [];
+    var primeCounter = k.length;
+    var isComposite = {};
+    for (var c = 2; primeCounter < 64; c++) {
+      if (!isComposite[c]) {
+        for (var i = 0; i < 313; i += c) isComposite[i] = c;
+        hash[primeCounter] = (Math.pow(c, 0.5) * maxWord) | 0;
+        k[primeCounter++] = (Math.pow(c, 1 / 3) * maxWord) | 0;
+      }
+    }
+    ascii += "\x80";
+    while (ascii.length % 64 - 56) ascii += "\x00";
+    for (var j = 0; j < ascii.length; j++) {
+      var code = ascii.charCodeAt(j);
+      words[j >> 2] |= code << ((3 - j) % 4) * 8;
+    }
+    words[words.length] = (asciiBitLength / maxWord) | 0;
+    words[words.length] = asciiBitLength;
+    for (var b = 0; b < words.length;) {
+      var w = words.slice(b, b += 16);
+      var oldHash = hash.slice(0);
+      hash = hash.slice(0, 8);
+      for (var t = 0; t < 64; t++) {
+        var w15 = w[t - 15], w2 = w[t - 2];
+        var a = hash[0], e = hash[4];
+        var t1 = hash[7] + (rrot(e, 6) ^ rrot(e, 11) ^ rrot(e, 25)) + ((e & hash[5]) ^ ((~e) & hash[6])) + k[t] +
+          (w[t] = (t < 16) ? w[t] : (w[t - 16] + (rrot(w15, 7) ^ rrot(w15, 18) ^ (w15 >>> 3)) + w[t - 7] + (rrot(w2, 17) ^ rrot(w2, 19) ^ (w2 >>> 10))) | 0);
+        var t2 = (rrot(a, 2) ^ rrot(a, 13) ^ rrot(a, 22)) + ((a & hash[1]) ^ (a & hash[2]) ^ (hash[1] & hash[2]));
+        hash = [(t1 + t2) | 0].concat(hash);
+        hash[4] = (hash[4] + t1) | 0;
+      }
+      for (var z = 0; z < 8; z++) hash[z] = (hash[z] + oldHash[z]) | 0;
+    }
+    for (var idx = 0; idx < 8; idx++) {
+      for (var sh = 3; sh >= 0; sh--) {
+        var by = (hash[idx] >> (sh * 8)) & 255;
+        result += ((by < 16) ? "0" : "") + by.toString(16);
+      }
+    }
+    return result;
+  }
+  function hashPassword(pw, salt) { return sha256(String(salt) + "::" + String(pw)); }
+
+  /* ==================== 3. INLINE SVG LOGOS (ALL 7 DIVISIONS) ==================== */
+  var LOGOS = {
+    system: '<svg viewBox="0 0 100 100" aria-label="SummitCare Health System">' +
+      '<path d="M50 8 L88 22 V50 C88 74 70 88 50 94 C30 88 12 74 12 50 V22 Z" fill="#0B1F3A" stroke="#0F766E" stroke-width="4"/>' +
+      '<polygon points="20,60 40,34 54,50 66,38 80,60" fill="#14B8A6"/>' +
+      '<path d="M44 52 H56 V62 H66 V72 H56 V82 H44 V72 H34 V62 H44 Z" fill="#FFFFFF"/>' +
+      '<polyline points="22,67 39,67 44,56 50,76 56,52 61,67 78,67" fill="none" stroke="#0B1F3A" stroke-width="3" stroke-linejoin="round"/></svg>',
+    hospital: '<svg viewBox="0 0 100 100" aria-label="SummitCare Hospital">' +
+      '<rect x="14" y="16" width="72" height="72" rx="18" fill="#0B1F3A" stroke="#14B8A6" stroke-width="4"/>' +
+      '<polygon points="18,52 40,30 56,46 68,34 82,52" fill="#0F766E"/>' +
+      '<rect x="24" y="52" width="52" height="28" rx="3" fill="#FFFFFF"/>' +
+      '<path d="M46 22 H54 V28 H60 V34 H54 V40 H46 V34 H40 V28 H46 Z" fill="#FFFFFF"/>' +
+      '<rect x="44" y="62" width="12" height="18" fill="#0B1F3A"/></svg>',
+    ems: '<svg viewBox="0 0 100 100" aria-label="SummitCare Paramedic EMS">' +
+      '<polygon points="50,6 68,24 94,32 76,50 94,68 68,76 50,94 32,76 6,68 24,50 6,32 32,24" fill="#0B1F3A" stroke="#D97706" stroke-width="3.5"/>' +
+      '<path d="M44 26 H56 V44 H74 V56 H56 V74 H44 V56 H26 V44 H44 Z" fill="#DC2626" stroke="#FFFFFF" stroke-width="2.5"/>' +
+      '<line x1="50" y1="30" x2="50" y2="70" stroke="#FFFFFF" stroke-width="3"/>' +
+      '<circle cx="50" cy="36" r="4" fill="#FBBF24"/></svg>',
+    aero: '<svg viewBox="0 0 100 100" aria-label="SummitCare Aeromedical">' +
+      '<path d="M6 40 L34 36 L40 46 L14 52 Z M94 40 L66 36 L60 46 L86 52 Z" fill="#0284C7"/>' +
+      '<path d="M16 56 L36 50 L40 58 L22 64 Z M84 56 L64 50 L60 58 L78 64 Z" fill="#38BDF8"/>' +
+      '<polygon points="50,14 68,28 62,72 50,86 38,72 32,28" fill="#0B1F3A" stroke="#FFFFFF" stroke-width="3"/>' +
+      '<rect x="30" y="38" width="40" height="8" rx="4" fill="#FFFFFF"/>' +
+      '<circle cx="50" cy="54" r="10" fill="#0284C7" stroke="#FBBF24" stroke-width="2.5"/>' +
+      '<path d="M47 49 H53 V59 H47 Z M45 51 H55 V57 H45 Z" fill="#FFFFFF"/></svg>',
+    urgent: '<svg viewBox="0 0 100 100" aria-label="SummitCare Urgent Care">' +
+      '<rect x="36" y="14" width="28" height="72" rx="6" fill="#EA580C"/>' +
+      '<rect x="14" y="36" width="72" height="28" rx="6" fill="#0B1F3A"/>' +
+      '<polyline points="18,50 38,50 45,32 53,68 61,40 67,50 82,50" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round"/></svg>',
+    family: '<svg viewBox="0 0 100 100" aria-label="SummitCare Family Medicine">' +
+      '<rect x="35" y="12" width="30" height="76" rx="10" fill="#0F766E"/>' +
+      '<rect x="12" y="35" width="76" height="30" rx="10" fill="#0F766E"/>' +
+      '<circle cx="50" cy="36" r="8" fill="#FFFFFF"/>' +
+      '<circle cx="30" cy="48" r="6" fill="#99F6E4"/>' +
+      '<circle cx="70" cy="48" r="6" fill="#99F6E4"/>' +
+      '<polyline points="20,62 40,48 52,58 64,46 80,62" fill="none" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round"/></svg>',
+    ttmed: '<svg viewBox="0 0 120 100" aria-label="SummitCare Trauma Team TT-MED">' +
+      '<path d="M4 32 L28 24 L36 34 L14 42 Z M116 32 L92 24 L84 34 L106 42 Z" fill="#F8FAFC" stroke="#FF2A5F" stroke-width="2"/>' +
+      '<path d="M10 46 L30 40 L35 48 L18 54 Z M110 46 L90 40 L85 48 L102 54 Z" fill="#00D2D3"/>' +
+      '<path d="M60 6 L92 18 L86 64 L60 92 L34 64 L28 18 Z" fill="#0B1017" stroke="#F8FAFC" stroke-width="3.5"/>' +
+      '<path d="M60 12 L86 22 L81 61 L60 85 L39 61 L34 22 Z" fill="#111926" stroke="#FF2A5F" stroke-width="2.5"/>' +
+      '<path d="M55 24 H65 V40 H80 V50 H65 V64 H55 V50 H40 V40 H55 Z" fill="#FF2A5F"/>' +
+      '<polyline points="26,56 44,56 50,44 56,68 63,34 69,56 94,56" fill="none" stroke="#00D2D3" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></svg>'
+  };
+
+  /* ==================== 4. ILLNESS CATALOG & 95+ CPOE TREATMENTS ==================== */
+  var ILLNESS_CATALOG = [
+    { id: "ill_cold", name: "Upper Respiratory Cold", caliber: "mild", degradePerTick: 0, symptoms: ["Congestion", "Sore throat", "Mild cough"] },
+    { id: "ill_migraine", name: "Migraine Headache", caliber: "mild", degradePerTick: 0, symptoms: ["Throbbing pain", "Photophobia", "Nausea"] },
+    { id: "ill_sprain", name: "Ankle Sprain", caliber: "mild", degradePerTick: 0, symptoms: ["Swelling", "Localized pain"] },
+    { id: "ill_gastro", name: "Viral Gastroenteritis", caliber: "mild", degradePerTick: 0.08, symptoms: ["Nausea", "Cramping", "Dehydration"] },
+    { id: "ill_uti", name: "Uncomplicated UTI", caliber: "mild", degradePerTick: 0.05, symptoms: ["Dysuria", "Frequency"] },
+    { id: "ill_asthma", name: "Moderate Asthma Exacerbation", caliber: "mod", degradePerTick: 0.35, symptoms: ["Wheezing", "Shortness of breath", "Chest tightness"] },
+    { id: "ill_pna", name: "Community Pneumonia", caliber: "mod", degradePerTick: 0.42, symptoms: ["Fever", "Productive cough", "Hypoxia"] },
+    { id: "ill_fracture", name: "Closed Femur Fracture", caliber: "mod", degradePerTick: 0.38, symptoms: ["Severe pain", "Deformity", "Shock risk"] },
+    { id: "ill_dka", name: "Diabetic Ketoacidosis (DKA)", caliber: "mod", degradePerTick: 0.52, symptoms: ["Tachypnea", "Confusion", "Dehydration"] },
+    { id: "ill_concussion", name: "Acute Concussion", caliber: "mod", degradePerTick: 0.25, symptoms: ["Dizziness", "Headache", "Amnesia"] },
+    { id: "ill_stemi", name: "Acute STEMI (Heart Attack)", caliber: "maj", degradePerTick: 1.15, symptoms: ["Crushing chest pain", "Diaphoresis", "Dyspnea"] },
+    { id: "ill_sepsis", name: "Septic Shock", caliber: "maj", degradePerTick: 1.25, symptoms: ["Hypotension", "Fever", "Altered mental status"] },
+    { id: "ill_stroke", name: "Acute Ischemic Stroke", caliber: "maj", degradePerTick: 1.05, symptoms: ["Facial droop", "Aphasia", "Hemiparesis"] },
+    { id: "ill_trauma", name: "Multi-System Blunt Trauma", caliber: "maj", degradePerTick: 1.35, symptoms: ["Internal hemorrhage", "Tachycardia", "Hypoxia"] },
+    { id: "ill_anaph", name: "Severe Anaphylaxis", caliber: "maj", degradePerTick: 1.4, symptoms: ["Stridor", "Hypotension", "Hives"] },
+    { id: "ill_cyber", name: "Cyberware Neural Cascade (Sci-Fi)", caliber: "maj", degradePerTick: 1.45, symptoms: ["Neural spike", "Seizure risk", "Arrhythmia"] },
+    { id: "ill_bleed_tt", name: "High-Velocity Arterial Breach (TT-MED)", caliber: "maj", degradePerTick: 1.6, symptoms: ["Rapid exsanguination", "Hypotension", "Biomonitor alert"] }
+  ];
+
+  function mkTx(id, name, cat, tier, dose, route, stab, hr, bp, spo2, rr, pain, temp, note) {
+    return { id: id, name: name, cat: cat, tier: tier, dose: dose, route: route, stab: stab, hr: hr, bp: bp, spo2: spo2, rr: rr, temp: temp || 0, note: note || "" };
+  }
+
+  var TREATMENTS_CATALOG = [
+    // Airway & Breathing (14)
+    mkTx("tx_o2_nc", "Oxygen via Nasal Cannula", "Airway & Breathing", 1, "2-6 L/min", "Inhaled", 4, -2, 0, 4, -1, 0, 0),
+    mkTx("tx_o2_nrb", "Non-Rebreather Mask", "Airway & Breathing", 2, "15 L/min", "Inhaled", 8, -4, 0, 9, -2, 0, 0),
+    mkTx("tx_bvm", "Bag-Valve-Mask Ventilation", "Airway & Breathing", 3, "10-12 breaths/min", "Airway", 12, -4, 0, 14, -4, 0, 0),
+    mkTx("tx_opa", "Oropharyngeal Airway (OPA)", "Airway & Breathing", 2, "Sized", "Oral", 5, 0, 0, 5, -1, 0, 0),
+    mkTx("tx_npa", "Nasopharyngeal Airway (NPA)", "Airway & Breathing", 2, "Sized", "Nasal", 5, 0, 0, 5, -1, 0, 0),
+    mkTx("tx_igel", "i-gel Supraglottic Airway", "Airway & Breathing", 3, "Size 4", "Airway", 11, -3, 0, 12, -3, 0, 0),
+    mkTx("tx_ett", "Endotracheal Intubation (RSI)", "Airway & Breathing", 4, "7.5 mm ETT", "Airway", 18, -6, 0, 18, -6, 0, 0),
+    mkTx("tx_cric", "Surgical Cricothyrotomy", "Airway & Breathing", 5, "6.0 mm Tube", "Airway", 20, -4, -4, 18, -6, 0, 0),
+    mkTx("tx_cpap", "CPAP Positive Pressure", "Airway & Breathing", 3, "10 cmH2O", "Inhaled", 10, -4, -2, 10, -4, 0, 0),
+    mkTx("tx_bipap", "BiPAP Ventilation", "Airway & Breathing", 4, "12/6 cmH2O", "Inhaled", 12, -4, -2, 12, -5, 0, 0),
+    mkTx("tx_albut", "Albuterol Nebulizer", "Airway & Breathing", 2, "2.5 mg", "Nebulized", 9, 6, 0, 8, -4, 0, 0),
+    mkTx("tx_ipra", "Ipratropium Bromide", "Airway & Breathing", 2, "0.5 mg", "Nebulized", 6, 2, 0, 5, -2, 0, 0),
+    mkTx("tx_suction", "Yankauer Airway Suction", "Airway & Breathing", 2, "Continuous", "Airway", 6, 0, 0, 6, -1, 0, 0),
+    mkTx("tx_vent", "Mechanical Ventilator Adjustment", "Airway & Breathing", 5, "VT 6 mL/kg", "ETT", 14, -3, 0, 14, -5, 0, 0),
+
+    // Circulation & Vascular (13)
+    mkTx("tx_iv18", "18G Peripheral IV Access", "Circulation & Vascular", 2, "18G", "IV", 4, 0, 2, 0, 0, 0, 0),
+    mkTx("tx_io", "Intraosseous (IO) Access", "Circulation & Vascular", 3, "EZ-IO Tibial", "IO", 8, 0, 4, 0, 0, 0, 0),
+    mkTx("tx_ns", "0.9% Normal Saline Bolus", "Circulation & Vascular", 2, "500 mL", "IV/IO", 9, -6, 12, 1, -1, 0, -0.1),
+    mkTx("tx_lr", "Lactated Ringer's Bolus", "Circulation & Vascular", 3, "1000 mL", "IV/IO", 12, -8, 16, 2, -1, 0, -0.2),
+    mkTx("tx_prbc", "Packed Red Blood Cells (O-)", "Circulation & Vascular", 4, "1 Unit", "IV/IO", 18, -10, 22, 6, -2, 0, 0),
+    mkTx("tx_wb", "Low-Titer O Whole Blood", "Circulation & Vascular", 5, "500 mL", "IV/IO", 22, -12, 26, 8, -3, 0, 0.2),
+    mkTx("tx_plasma", "Fresh Frozen Plasma (FFP)", "Circulation & Vascular", 5, "2 Units", "IV", 14, -4, 10, 2, 0, 0, 0),
+    mkTx("tx_txa", "Tranexamic Acid (TXA)", "Circulation & Vascular", 3, "1 g over 10m", "IV", 14, -4, 8, 2, 0, 0, 0),
+    mkTx("tx_tourn", "CAT Tourniquet Application", "Circulation & Vascular", 1, "Proximal", "External", 14, -8, 14, 2, -1, 0, 0),
+    mkTx("tx_pack", "Hemostatic Gauze Wound Pack", "Circulation & Vascular", 2, "Combat Gauze", "External", 10, -4, 8, 1, 0, 0, 0),
+    mkTx("tx_cl_line", "Central Venous Line (IJ)", "Circulation & Vascular", 6, "Triple Lumen", "Central", 10, 0, 6, 0, 0, 0, 0),
+    mkTx("tx_art", "Radial Arterial Line", "Circulation & Vascular", 6, "20G Cath", "Arterial", 6, 0, 0, 0, 0, 0, 0),
+    mkTx("tx_albumin", "5% Albumin Volume Expander", "Circulation & Vascular", 5, "250 mL", "IV", 10, -4, 12, 1, 0, 0, 0),
+
+    // Cardiac & Medications (15)
+    mkTx("tx_asa", "Aspirin Chewable", "Cardiac & Medications", 1, "324 mg", "PO", 8, -2, 0, 1, 0, 0, 0),
+    mkTx("tx_ntg", "Nitroglycerin Sublingual", "Cardiac & Medications", 2, "0.4 mg", "SL", 8, -2, -12, 2, -1, 0, 0),
+    mkTx("tx_epi_im", "Epinephrine IM (Anaphylaxis)", "Cardiac & Medications", 2, "0.3 mg (1:1000)", "IM", 16, 12, 22, 8, -3, 0, 0),
+    mkTx("tx_epi_iv", "Epinephrine IV (Cardiac Arrest)", "Cardiac & Medications", 3, "1 mg (1:10,000)", "IV/IO", 20, 24, 32, 4, 0, 0, 0),
+    mkTx("tx_norepi", "Norepinephrine Infusion", "Cardiac & Medications", 4, "0.1 mcg/kg/min", "IV", 18, 6, 28, 3, -1, 0, 0),
+    mkTx("tx_amio", "Amiodarone Bolus", "Cardiac & Medications", 4, "300 mg", "IV/IO", 14, -18, -6, 2, 0, 0, 0),
+    mkTx("tx_aden", "Adenosine Rapid Push", "Cardiac & Medications", 3, "6 mg", "IV", 11, -28, -4, 1, 0, 0, 0),
+    mkTx("tx_atrop", "Atropine Sulfate", "Cardiac & Medications", 3, "1 mg", "IV", 10, 22, 10, 1, 0, 0, 0),
+    mkTx("tx_mag", "Magnesium Sulfate", "Cardiac & Medications", 4, "2 g", "IV", 9, -6, -4, 4, -2, 0, 0),
+    mkTx("tx_heparin", "Heparin Anticoagulation", "Cardiac & Medications", 5, "60 U/kg", "IV", 10, -2, 0, 2, 0, 0, 0),
+    mkTx("tx_tpa", "Tenecteplase / Alteplase (tPA)", "Cardiac & Medications", 6, "Weight-based", "IV", 18, -4, -4, 3, -1, 0, 0),
+    mkTx("tx_defib", "Defibrillation Shock", "Cardiac & Medications", 3, "200 J Biphasic", "Pads", 22, -20, 18, 6, 0, 0, 0),
+    mkTx("tx_cardio", "Synchronized Cardioversion", "Cardiac & Medications", 4, "100 J Sync", "Pads", 16, -24, 12, 4, -1, 0, 0),
+    mkTx("tx_pacing", "Transcutaneous Pacing", "Cardiac & Medications", 4, "70 bpm / 60 mA", "Pads", 14, 18, 16, 2, 0, 0, 0),
+    mkTx("tx_cpr", "High-Quality Chest Compressions", "Cardiac & Medications", 1, "100-120/min", "External", 16, 10, 18, 6, 0, 0, 0),
+
+    // Trauma & Immobilization (11)
+    mkTx("tx_collar", "Cervical Spine Collar", "Trauma & Immobilization", 1, "Rigid", "External", 4, -1, 0, 0, 0, 0, 0),
+    mkTx("tx_pelvic", "Pelvic Binder Stabilization", "Trauma & Immobilization", 2, "SAM Sling", "External", 10, -4, 10, 1, 0, 0, 0),
+    mkTx("tx_splint", "Traction Femur Splint", "Trauma & Immobilization", 2, "Sager/Hare", "External", 8, -5, 4, 0, -1, 0, 0),
+    mkTx("tx_chestseal", "Vented Chest Seal", "Trauma & Immobilization", 2, "Occlusive", "External", 12, -4, 4, 8, -3, 0, 0),
+    mkTx("tx_needle_d", "Needle Thoracostomy", "Trauma & Immobilization", 3, "14G 3.25 in", "Pleural", 18, -10, 16, 14, -5, 0, 0),
+    mkTx("tx_chesttube", "Tube Thoracostomy (Chest Tube)", "Trauma & Immobilization", 5, "32 Fr", "Pleural", 20, -10, 16, 16, -6, 0, 0),
+    mkTx("tx_burn", "Dry Sterile Burn Dressing", "Trauma & Immobilization", 2, "Sheet", "External", 6, -2, 0, 0, 0, 0, 0.2),
+    mkTx("tx_reboa", "REBOA Zone 1 Occlusion", "Trauma & Immobilization", 6, "7 Fr Catheter", "Aortic", 24, -10, 34, 4, -1, 0, 0),
+    mkTx("tx_fastrack", "Fast-Track Spine Vacuum Mattress", "Trauma & Immobilization", 3, "Full Body", "External", 5, -2, 0, 0, 0, 0, 0),
+    mkTx("tx_suture", "Laceration Repair / Suturing", "Trauma & Immobilization", 2, "4-0 Nylon", "Topical", 6, -2, 0, 0, 0, 0, 0),
+    mkTx("tx_staple", "Scalp Staple Closure", "Trauma & Immobilization", 2, "Skin Stapler", "Topical", 6, -2, 2, 0, 0, 0, 0),
+
+    // Neuro & Sedation (10)
+    mkTx("tx_nalox", "Naloxone (Narcan)", "Neuro & Sedation", 1, "4 mg IN / 2 mg IV", "IN/IV", 14, 8, 6, 10, 6, 0, 0),
+    mkTx("tx_dextrose", "Dextrose 10% (D10W)", "Neuro & Sedation", 2, "250 mL", "IV", 12, -2, 4, 2, 0, 0, 0),
+    mkTx("tx_glucagon", "Glucagon IM", "Neuro & Sedation", 2, "1 mg", "IM", 8, 2, 4, 1, 0, 0, 0),
+    mkTx("tx_ketamine", "Ketamine (Sedation / Analgesia)", "Neuro & Sedation", 3, "1 mg/kg", "IV/IM", 9, 4, 6, 0, 0, 0, 0),
+    mkTx("tx_midaz", "Midazolam (Versed)", "Neuro & Sedation", 3, "5 mg", "IV/IN", 9, -6, -4, -1, -2, 0, 0),
+    mkTx("tx_loraz", "Lorazepam (Ativan)", "Neuro & Sedation", 4, "2 mg", "IV", 9, -5, -3, 0, -1, 0, 0),
+    mkTx("tx_fent", "Fentanyl Analgesia", "Neuro & Sedation", 3, "50 mcg", "IV/IN", 7, -8, -4, 0, -1, 0, 0),
+    mkTx("tx_propofol", "Propofol Infusion", "Neuro & Sedation", 5, "30 mcg/kg/min", "IV", 8, -8, -10, 0, -2, 0, 0),
+    mkTx("tx_mannitol", "Mannitol Osmotic Therapy", "Neuro & Sedation", 5, "1 g/kg", "IV", 14, -4, 2, 2, -1, 0, 0),
+    mkTx("tx_keppra", "Levetiracetam (Keppra)", "Neuro & Sedation", 4, "1000 mg", "IV", 10, -4, 0, 1, -1, 0, 0),
+
+    // Bedside Procedures (8)
+    mkTx("tx_foley", "Foley Urinary Catheter", "Bedside Procedures", 3, "16 Fr", "GU", 4, 0, 0, 0, 0, 0, 0),
+    mkTx("tx_ng", "Nasogastric (NG) Tube", "Bedside Procedures", 4, "14 Fr", "GI", 5, -1, 0, 0, 0, 0, 0),
+    mkTx("tx_pocus_d", "POCUS-Guided Drain / Tap", "Bedside Procedures", 5, "Sterile", "Bedside", 10, -3, 2, 3, -1, 0, 0),
+    mkTx("tx_lp", "Lumbar Puncture (CSF)", "Bedside Procedures", 5, "22G Spinal", "Intrathecal", 6, -1, 0, 0, 0, 0, 0),
+    mkTx("tx_parac", "Paracentesis", "Bedside Procedures", 5, "Diagnostic", "Abdominal", 8, -2, -2, 2, -1, 0, 0),
+    mkTx("tx_thorac", "Thoracentesis", "Bedside Procedures", 5, "Therapeutic", "Pleural", 11, -3, 0, 7, -3, 0, 0),
+    mkTx("tx_burn_es", "Escharotomy (Full-Thickness Burn)", "Bedside Procedures", 6, "Cautery", "Surgical", 12, -4, 4, 6, -2, 0, 0),
+    mkTx("tx_burr", "Emergent Cranial Burr Hole", "Bedside Procedures", 6, "Neuro", "Surgical", 16, -6, 0, 2, -1, 0, 0),
+
+    // Urgent Care & Family Med (11)
+    mkTx("tx_apap", "Acetaminophen (Tylenol)", "Urgent Care & Family Med", 1, "1000 mg", "PO", 6, -3, 0, 0, -1, 0, -0.7),
+    mkTx("tx_ibu", "Ibuprofen (Motrin)", "Urgent Care & Family Med", 1, "600 mg", "PO", 6, -3, 0, 0, -1, 0, -0.6),
+    mkTx("tx_ondan", "Ondansetron (Zofran)", "Urgent Care & Family Med", 1, "4 mg", "ODT/IV", 6, -2, 0, 0, 0, 0, 0),
+    mkTx("tx_amox", "Amoxicillin / Clavulanate", "Urgent Care & Family Med", 1, "875 mg", "PO", 7, -2, 0, 0, 0, 0, -0.4),
+    mkTx("tx_ceftr", "Ceftriaxone Broad-Spectrum IV", "Urgent Care & Family Med", 3, "2 g", "IV", 12, -5, 4, 2, -1, 0, -0.8),
+    mkTx("tx_vanco", "Vancomycin Loading Dose", "Urgent Care & Family Med", 4, "25 mg/kg", "IV", 12, -4, 2, 1, -1, 0, -0.6),
+    mkTx("tx_dex", "Dexamethasone", "Urgent Care & Family Med", 2, "10 mg", "PO/IV", 8, -2, 2, 3, -2, 0, -0.3),
+    mkTx("tx_diphen", "Diphenhydramine (Benadryl)", "Urgent Care & Family Med", 1, "50 mg", "PO/IV", 6, -2, 0, 2, -1, 0, 0),
+    mkTx("tx_ors", "Oral Rehydration Solution", "Urgent Care & Family Med", 1, "500 mL", "PO", 5, -3, 4, 0, 0, 0, -0.1),
+    mkTx("tx_nitrof", "Nitrofurantoin (UTI)", "Urgent Care & Family Med", 1, "100 mg", "PO", 6, -1, 0, 0, 0, 0, -0.3),
+    mkTx("tx_sumat", "Sumatriptan (Migraine)", "Urgent Care & Family Med", 1, "50 mg", "PO", 7, -3, 0, 0, -1, 0, 0),
+
+    // Critical Care & Surgical (7)
+    mkTx("tx_or_lap", "Emergent Trauma Laparotomy", "Critical Care & Surgical", 6, "OR Suite", "Surgical", 26, -12, 24, 6, -2, 0, 0),
+    mkTx("tx_pci", "Emergent Cardiac Cath / PCI", "Critical Care & Surgical", 6, "DES Stent", "Cath Lab", 28, -14, 18, 8, -3, 0, 0),
+    mkTx("tx_ecmo", "VA-ECMO Cannulation", "Critical Care & Surgical", 6, "4 L/min Flow", "Circuit", 30, -16, 26, 20, -4, 0, 0.2),
+    mkTx("tx_insulin", "Regular Insulin Infusion (DKA)", "Critical Care & Surgical", 5, "0.1 U/kg/hr", "IV", 14, -6, 2, 2, -3, 0, 0),
+    mkTx("tx_bicarb", "Sodium Bicarbonate", "Critical Care & Surgical", 4, "50 mEq", "IV", 10, -4, 6, 2, -2, 0, 0),
+    mkTx("tx_calcium", "Calcium Chloride 10%", "Critical Care & Surgical", 4, "1 g", "IV", 10, -2, 10, 1, 0, 0, 0),
+    mkTx("tx_arctic", "Targeted Temp Management (36°C)", "Critical Care & Surgical", 6, "Cooling Pad", "External", 8, -4, 0, 1, -1, 0, -1.2),
+
+    // Tier 7: Sci-Fi Trauma Team / Tactical AV (7)
+    mkTx("tx_tt_synblood", "Synthetic Blood / Nano-Clot Infusion", "Tier 7: Sci-Fi Trauma Team / Tactical AV", 7, "500 mL Rapid", "IV/IO", 22, -12, 26, 8, -3, 0, 0.1, "Rapid synthetic hemoglobin + autonomous clotting matrix"),
+    mkTx("tx_tt_neuro", "Neuro-Stabilizer (Synaptic Shield)", "Tier 7: Sci-Fi Trauma Team / Tactical AV", 7, "4 mg", "IV/Neural", 16, -10, 2, 3, -2, 0, 0, "Reduces neural shock and cyberware feedback loop"),
+    mkTx("tx_tt_nanite", "Combat Nanite Hemostatic Gel", "Tier 7: Sci-Fi Trauma Team / Tactical AV", 7, "25 mL Applicator", "Topical/Subdermal", 24, -12, 22, 6, -3, 0, 0, "Autonomous clotting matrix seals arterial breach in <15s"),
+    mkTx("tx_tt_stasis", "Biometric Life-Support Stasis Pod", "Tier 7: Sci-Fi Trauma Team / Tactical AV", 7, "Cryo-Lock Mode", "AV Pod", 28, -26, 12, 10, -6, 0, -1.6, "Suspends metabolic decay during high-altitude AV extraction"),
+    mkTx("tx_tt_damp", "Cyberware Neural Dampener", "Tier 7: Sci-Fi Trauma Team / Tactical AV", 7, "Mk.IV Shunt", "Neural Port", 18, -14, 4, 2, -3, 0, -0.2, "Isolates rogue implants and suppresses seizure cascade"),
+    mkTx("tx_tt_o2bolus", "Synthetic O2-Carrier Bolus", "Tier 7: Sci-Fi Trauma Team / Tactical AV", 7, "250 mL Fluorocarbon", "IV/IO", 22, -6, 18, 14, -4, 0, 0, "Immediate O2 delivery even in severe hypoxia"),
+    mkTx("tx_tt_rig", "AV Rapid-Extraction Immobilization Rig", "Tier 7: Sci-Fi Trauma Team / Tactical AV", 7, "Full Mag-Lock", "External", 14, -4, 4, 2, -1, 0, 0, "Secures polytrauma patient for high-G VTOL extraction")
+  ];
+
+  var BUNDLES = [
+    { id: "b_stemi", name: "STEMI Bundle", ids: ["tx_o2_nc", "tx_asa", "tx_ntg", "tx_iv18", "tx_heparin"] },
+    { id: "b_sepsis", name: "Sepsis 1-Hour Bundle", ids: ["tx_iv18", "tx_lr", "tx_ceftr", "tx_vanco", "tx_norepi"] },
+    { id: "b_trauma", name: "Trauma Resuscitation", ids: ["tx_tourn", "tx_pelvic", "tx_collar", "tx_txa", "tx_wb"] },
+    { id: "b_airway", name: "Crash Airway / RSI", ids: ["tx_o2_nrb", "tx_suction", "tx_ketamine", "tx_ett"] },
+    { id: "b_anaph", name: "Anaphylaxis Rescue", ids: ["tx_epi_im", "tx_o2_nrb", "tx_diphen", "tx_dex", "tx_ns"] },
+    { id: "b_dka", name: "DKA Stabilization", ids: ["tx_iv18", "tx_ns", "tx_insulin", "tx_bicarb"] },
+    { id: "b_cardiac", name: "Code Blue / ACLS", ids: ["tx_cpr", "tx_defib", "tx_epi_iv", "tx_amio", "tx_ett"] },
+    { id: "b_ttmed", name: "TT-MED Platinum Extract", ids: ["tx_tt_nanite", "tx_tt_synblood", "tx_tt_o2bolus", "tx_tt_damp", "tx_tt_rig"] }
+  ];
+
+  /* ==================== 5. STATE, MIGRATION & DEFAULT SEED ==================== */
+  function buildDefaultState() {
+    var mgrSalt = "sc_mgr_v4_init_91";
+    var mgrHash = hashPassword("SilverNova12101991", mgrSalt);
+    return {
+      version: 4,
+      settings: {
+        brandName: "SummitCare Connection",
+        tagline: "Regional Health System · EMS · Aeromedical · TT-MED",
+        bannerText: "",
+        cfUrl: DEFAULT_CF_URL,
+        cfKey: DEFAULT_CF_KEY,
+        cfAutoSyncSec: 0
+      },
+      // Strictly ONE preconfigured Manager account, zero other accounts at boot
+      users: [
+        {
+          id: "u_mgr_talana",
+          username: "talana.s",
+          fullName: "Talana S.",
+          role: "Manager",
+          tier: "Manager",
+          division: "System",
+          salt: mgrSalt,
+          hash: mgrHash,
+          createdAt: nowIso()
+        }
+      ],
+      agencies: [
+        { id: "ag_hosp", name: "SummitCare Health System", type: "Hospital Network" },
+        { id: "ag_aero", name: "SummitCare Aeromedical & TT-MED", type: "Air Medical / Tactical AV" },
+        { id: "ag_ems", name: "SummitCare Paramedic EMS", type: "Ground EMS / Fire" }
+      ],
+      facilities: [
+        {
+          id: "fac_reg",
+          name: "SummitCare Regional Hospital",
+          type: "Level I Trauma Center",
+          tier: 6,
+          rooms: [
+            { id: "r_tr1", label: "Trauma Bay 1", patientId: null },
+            { id: "r_tr2", label: "Trauma Bay 2", patientId: null },
+            { id: "r_icu1", label: "ICU Room 401", patientId: null },
+            { id: "r_med1", label: "Med-Surg 204", patientId: null }
+          ]
+        },
+        {
+          id: "fac_uc",
+          name: "SummitCare Urgent Care",
+          type: "Urgent Care",
+          tier: 3,
+          rooms: [
+            { id: "r_uc1", label: "Exam Room 1", patientId: null },
+            { id: "r_uc2", label: "Exam Room 2", patientId: null }
+          ]
+        },
+        {
+          id: "fac_fm",
+          name: "SummitCare Family Medicine",
+          type: "Primary Care",
+          tier: 1,
+          rooms: [
+            { id: "r_fm1", label: "Clinic Room A", patientId: null },
+            { id: "r_fm2", label: "Clinic Room B", patientId: null }
+          ]
+        }
+      ],
+      units: [
+        { id: "un_h1", callsign: "AIR-1", type: "Helicopter", agencyId: "ag_aero", tier: 4, status: "In Service", posting: "Centennial Airfield", patientId: null, armedEscort: false },
+        { id: "un_h2", callsign: "AIR-2", type: "Helicopter", agencyId: "ag_aero", tier: 4, status: "In Service", posting: "SummitCare Regional Hospital", patientId: null, armedEscort: false },
+        { id: "un_tt1", callsign: "AV-4 MEDEVAC-01", type: "TT-MED AV", agencyId: "ag_aero", tier: 7, status: "In Service", posting: "Orbital Pad Alpha", patientId: null, armedEscort: true },
+        { id: "un_tt2", callsign: "AV-9 TACTICAL-02", type: "TT-MED AV", agencyId: "ag_aero", tier: 7, status: "Standby", posting: "High-Rise Roof LZ", patientId: null, armedEscort: true },
+        { id: "un_m1", callsign: "MEDIC-12", type: "Ambulance", agencyId: "ag_ems", tier: 3, status: "In Service", posting: "Station 12", patientId: null, armedEscort: false },
+        { id: "un_m2", callsign: "RESCUE-4", type: "Rescue Squad", agencyId: "ag_ems", tier: 3, status: "In Service", posting: "Station 4", patientId: null, armedEscort: false }
+      ],
+      patients: [],
+      calls: [],
+      mdt: [
+        { id: uid("m"), channel: "ALL", from: "DISPATCH", ts: nowIso(), text: "SummitCare Connection CAD/MDT online. All units check in." }
+      ],
+      ttMedState: {
+        activeSector: "Orbital Pad Alpha",
+        slaRemaining: 0,
+        slaActive: false,
+        alertPatientId: null
+      },
+      customIllnesses: [],
+      customTreatments: [],
+      audit: [
+        { id: uid("aud"), ts: nowIso(), actor: "SYSTEM", action: "Initialized fresh state with sole Manager account talana.s" }
+      ],
+      snapshots: []
+    };
+  }
+
+  function migrateState(raw) {
+    var base = buildDefaultState();
+    if (!raw || typeof raw !== "object") return base;
+    var s = Object.assign({}, base, raw);
+    s.settings = Object.assign({}, base.settings, raw.settings || {});
+    s.users = Array.isArray(raw.users) && raw.users.length ? raw.users : base.users;
+    s.agencies = Array.isArray(raw.agencies) && raw.agencies.length ? raw.agencies : base.agencies;
+    s.facilities = Array.isArray(raw.facilities) && raw.facilities.length ? raw.facilities : base.facilities;
+    s.units = Array.isArray(raw.units) && raw.units.length ? raw.units : base.units;
+    s.patients = Array.isArray(raw.patients) ? raw.patients : [];
+    s.calls = Array.isArray(raw.calls) ? raw.calls : [];
+    s.mdt = Array.isArray(raw.mdt) ? raw.mdt : base.mdt;
+    s.ttMedState = Object.assign({}, base.ttMedState, raw.ttMedState || {});
+    s.customIllnesses = Array.isArray(raw.customIllnesses) ? raw.customIllnesses : [];
+    s.customTreatments = Array.isArray(raw.customTreatments) ? raw.customTreatments : [];
+    s.audit = Array.isArray(raw.audit) ? raw.audit : [];
+    s.snapshots = Array.isArray(raw.snapshots) ? raw.snapshots : [];
+    if (!s.units.some(function (u) { return u.type === "TT-MED AV"; })) {
+      s.units.push({ id: "un_tt1", callsign: "AV-4 MEDEVAC-01", type: "TT-MED AV", agencyId: "ag_aero", tier: 7, status: "In Service", posting: "Orbital Pad Alpha", patientId: null, armedEscort: true });
+      s.units.push({ id: "un_tt2", callsign: "AV-9 TACTICAL-02", type: "TT-MED AV", agencyId: "ag_aero", tier: 7, status: "Standby", posting: "High-Rise Roof LZ", patientId: null, armedEscort: true });
+    }
+    return s;
+  }
+
+  function loadState() {
+    var txt = safeGetStorage(STORAGE_KEY);
+    if (!txt) return buildDefaultState();
+    try { return migrateState(JSON.parse(txt)); } catch (e) { return buildDefaultState(); }
+  }
+
+  var state = loadState();
+  var bc = null;
+  try {
+    if (window.BroadcastChannel) {
+      bc = new BroadcastChannel("summitcare_v4_sync");
+      bc.onmessage = function (ev) {
+        if (ev && ev.data && ev.data.type === "state-update" && ev.data.payload) {
+          state = migrateState(ev.data.payload);
+          checkNewCalls();
+          render();
+        }
+      };
+    }
+  } catch (e) { bc = null; }
+
+  function saveState(skipBroadcast) {
+    safeSetStorage(STORAGE_KEY, JSON.stringify(state));
+    if (!skipBroadcast && bc) {
+      try { bc.postMessage({ type: "state-update", payload: state }); } catch (e) {}
+    }
+  }
+
+  function addAudit(action) {
+    state.audit.unshift({ id: uid("aud"), ts: nowIso(), actor: ui.user ? ui.user.username : "ANON", action: action });
+    if (state.audit.length > 250) state.audit.length = 250;
+  }
+
+  window.addEventListener("storage", function (ev) {
+    if (ev.key === STORAGE_KEY && ev.newValue) {
+      try {
+        state = migrateState(JSON.parse(ev.newValue));
+        checkNewCalls();
+        render();
+      } catch (e) {}
+    }
+  });
+
+  /* ==================== 6. UI SESSION STATE ==================== */
+  var ui = {
+    user: null,
+    view: "public",
+    authTab: "login",
+    adminTab: "settings",
+    selectedPatientId: null,
+    txSearch: "",
+    txCat: "All",
+    orderQueue: [],
+    drawerTxId: null,
+    scanMode: "MRI T1-Weighted",
+    scanProgress: 0,
+    scanTimer: null,
+    regSelectedIll: ["ill_cold"],
+    onboardSelectedIll: [],
+    stingAnywhere: true
+  };
+
+  var knownCallIds = {};
+  (state.calls || []).forEach(function (c) { knownCallIds[c.id] = true; });
+
+  function allIllnesses() { return ILLNESS_CATALOG.concat(state.customIllnesses || []); }
+  function allTreatments() { return TREATMENTS_CATALOG.concat(state.customTreatments || []); }
+  function getPatientById(id) { return state.patients.find(function (p) { return p.id === id; }) || null; }
+  function activePatient() {
+    if (ui.user && ui.user.role === "Patient") {
+      return state.patients.find(function (p) { return p.userId === ui.user.id; }) || null;
+    }
+    return getPatientById(ui.selectedPatientId) || state.patients[0] || null;
+  }
+  function statusFromStability(st) {
+    if (st >= 75) return "Stable";
+    if (st >= 45) return "Guarded";
+    if (st >= 20) return "Serious";
+    return "Critical";
+  }
+
+  /* ==================== 7. HARDENED WEB AUDIO ENGINE (7 PROFILES + STINGS) ==================== */
+  var SummitAudio = {
+    ctx: null,
+    master: null,
+    musicGain: null,
+    ambGain: null,
+    stingGain: null,
+    vols: { master: 0.7, music: 0.45, amb: 0.35, dispatch: 0.85, aero: 0.7, ems: 0.7, clinical: 0.7, ttmed: 0.75 },
+    muted: false,
+    loopTimer: null,
+    step: 0,
+    lastStingAt: 0,
+    ready: false,
+
+    ensure: function () {
+      try {
+        if (!this.ctx) {
+          var AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return false;
+          this.ctx = new AC();
+          this.master = this.ctx.createGain();
+          this.musicGain = this.ctx.createGain();
+          this.ambGain = this.ctx.createGain();
+          this.stingGain = this.ctx.createGain();
+          this.musicGain.connect(this.master);
+          this.ambGain.connect(this.master);
+          this.stingGain.connect(this.master);
+          this.master.connect(this.ctx.destination);
+          this.applyGains();
+        }
+        if (this.ctx.state === "suspended") {
+          this.ctx.resume().catch(function () {});
+        }
+        this.ready = (this.ctx.state === "running");
+        if (!this.loopTimer) this.startLoop();
+        return true;
+      } catch (e) {
+        return false;
+      }
+    },
+
+    applyGains: function () {
+      if (!this.ctx || !this.master) return;
+      try {
+        var now = this.ctx.currentTime;
+        var m = this.muted ? 0.0001 : Math.max(0.0001, this.vols.master);
+        var mu = this.muted ? 0.0001 : Math.max(0.0001, this.vols.music);
+        var am = this.muted ? 0.0001 : Math.max(0.0001, this.vols.amb);
+        var st = this.muted ? 0.0001 : Math.max(0.0001, this.vols.dispatch);
+        this.master.gain.cancelScheduledValues(now);
+        this.master.gain.setValueAtTime(m, now);
+        this.musicGain.gain.cancelScheduledValues(now);
+        this.musicGain.gain.setValueAtTime(mu, now);
+        this.ambGain.gain.cancelScheduledValues(now);
+        this.ambGain.gain.setValueAtTime(am, now);
+        this.stingGain.gain.cancelScheduledValues(now);
+        this.stingGain.gain.setValueAtTime(st, now);
+      } catch (e) {}
+    },
+
+    tone: function (freq, dur, type, peak, target, endFreq) {
+      if (!this.ctx || this.muted) return;
+      try {
+        var now = this.ctx.currentTime;
+        var osc = this.ctx.createOscillator();
+        var g = this.ctx.createGain();
+        osc.type = type || "sine";
+        osc.frequency.setValueAtTime(Math.max(20, freq || 440), now);
+        if (endFreq && endFreq > 20) osc.frequency.exponentialRampToValueAtTime(endFreq, now + Math.max(0.03, dur));
+        g.gain.setValueAtTime(0.0001, now);
+        g.gain.linearRampToValueAtTime(Math.max(0.0002, peak || 0.12), now + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + Math.max(0.04, dur));
+        osc.connect(g);
+        g.connect(target || this.musicGain);
+        osc.start(now);
+        osc.stop(now + Math.max(0.05, dur) + 0.02);
+        osc.onended = function () { try { osc.disconnect(); g.disconnect(); } catch (e) {} };
+      } catch (e) {}
+    },
+
+    noise: function (dur, peak, cutoff) {
+      if (!this.ctx || this.muted) return;
+      try {
+        var len = Math.max(1024, Math.floor(this.ctx.sampleRate * Math.min(2, dur || 0.3)));
+        var buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+        var data = buf.getChannelData(0);
+        for (var i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+        var src = this.ctx.createBufferSource();
+        src.buffer = buf;
+        var flt = this.ctx.createBiquadFilter();
+        flt.type = "lowpass";
+        flt.frequency.value = cutoff || 450;
+        var g = this.ctx.createGain();
+        var now = this.ctx.currentTime;
+        g.gain.setValueAtTime(0.0001, now);
+        g.gain.linearRampToValueAtTime(Math.max(0.0002, peak || 0.05), now + 0.03);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + Math.max(0.05, dur));
+        src.connect(flt);
+        flt.connect(g);
+        g.connect(this.ambGain);
+        src.start(now);
+        src.stop(now + Math.max(0.06, dur) + 0.02);
+        src.onended = function () { try { src.disconnect(); flt.disconnect(); g.disconnect(); } catch (e) {} };
+      } catch (e) {}
+    },
+
+    startLoop: function () {
+      var self = this;
+      if (this.loopTimer) return;
+      this.loopTimer = setInterval(function () {
+        if (!self.ctx || self.muted || self.ctx.state !== "running") return;
+        var s = self.step++;
+        var sec = ui.view || "public";
+        var pt = activePatient();
+        var crit = pt ? (pt.stability < 35 ? 2 : (pt.stability < 65 ? 1 : 0)) : 0;
+
+        if (sec === "aero") {
+          var flying = state.units.some(function (u) { return u.type === "Helicopter" && u.status === "On Mission"; });
+          if (flying) {
+            self.tone([196, 246.9, 293.7, 392][s % 4], 0.42, crit >= 2 ? "sawtooth" : "triangle", crit >= 2 ? 0.11 : 0.08);
+            self.noise(0.32, 0.08, 120);
+          } else {
+            self.tone([174.6, 220, 261.6, 220][s % 4], 0.72, "sine", 0.06);
+            self.noise(0.28, 0.03, 280);
+          }
+        } else if (sec === "ems") {
+          var onOp = state.units.some(function (u) { return (u.type === "Ambulance" || u.type === "Rescue Squad") && u.status === "On Mission"; });
+          self.tone([164.8, 196, 220, 246.9][s % 4], 0.55, onOp ? "triangle" : "sine", onOp ? 0.09 : 0.06);
+          if (onOp && s % 2 === 0) self.tone(620, 0.25, "sine", 0.03, self.ambGain, 760);
+        } else if (sec === "clinical") {
+          self.tone([146.8, 174.6, 220, 261.6][s % 4], 0.48, crit >= 2 ? "sawtooth" : "triangle", crit >= 2 ? 0.1 : 0.06);
+          if (s % 4 === 0) self.tone(880, 0.08, "sine", 0.025, self.ambGain);
+        } else if (sec === "dispatch") {
+          self.tone([130.8, 164.8, 196, 246.9][s % 4], 0.65, "triangle", 0.065);
+          if (s % 5 === 0) self.noise(0.14, 0.025, 1100);
+        } else if (sec === "ttmed") {
+          var slaHot = !!(state.ttMedState && state.ttMedState.slaActive);
+          var seq = slaHot ? [55, 55, 65.4, 55, 73.4, 55, 82.4, 65.4] : [55, 55, 65.4, 61.7];
+          self.tone(seq[s % seq.length], slaHot ? 0.28 : 0.5, "sawtooth", slaHot ? 0.14 : 0.08);
+          if (slaHot) {
+            self.noise(0.16, 0.06, 180);
+            if (s % 2 === 1) self.tone(1320, 0.08, "square", 0.05, self.ambGain, 980);
+          }
+        } else {
+          // Public Infoportal & Patient calm ambient loop
+          self.tone([261.6, 329.6, 392, 329.6][s % 4], 0.78, "sine", crit >= 2 ? 0.08 : 0.055);
+        }
+      }, 650);
+    },
+
+    playDispatchSting: function () {
+      var nowMs = Date.now();
+      if (nowMs - this.lastStingAt < 1200) return;
+      this.lastStingAt = nowMs;
+      this.ensure();
+      if (!this.ctx || this.muted) return;
+      var self = this;
+      try {
+        var t = self.ctx.currentTime;
+        var prevMusic = Math.max(0.0001, self.vols.music);
+        // Smoothly duck calm dispatch music bed without stopping it
+        self.musicGain.gain.cancelScheduledValues(t);
+        self.musicGain.gain.setValueAtTime(prevMusic, t);
+        self.musicGain.gain.linearRampToValueAtTime(Math.max(0.0001, prevMusic * 0.28), t + 0.08);
+        self.musicGain.gain.setValueAtTime(Math.max(0.0001, prevMusic * 0.28), t + 1.8);
+        self.musicGain.gain.linearRampToValueAtTime(prevMusic, t + 2.5);
+        // Dual-tone CAD chime burst + heroic rising chord swell
+        self.tone(880, 0.16, "triangle", 0.28, self.stingGain);
+        setTimeout(function () { self.tone(1318.5, 0.22, "triangle", 0.28, self.stingGain); }, 160);
+        setTimeout(function () {
+          self.tone(261.6, 1.0, "sawtooth", 0.14, self.stingGain);
+          self.tone(392.0, 1.0, "triangle", 0.16, self.stingGain);
+          self.tone(523.3, 1.1, "triangle", 0.15, self.stingGain);
+        }, 380);
+      } catch (e) {}
+      var btn = document.getElementById("test-sting-btn");
+      if (btn) { btn.classList.remove("sting-pulse"); void btn.offsetWidth; btn.classList.add("sting-pulse"); }
+      toast("911 Dispatch Alert Sting triggered");
+    },
+
+    denverFireTone: function () {
+      this.ensure();
+      var self = this;
+      toast("Ground EMS Alert — Denver Fire Ascending Tone");
+      self.tone(340, 2.2, "sawtooth", 0.18, self.stingGain, 980);
+    },
+
+    scrambleKlaxon: function () {
+      this.ensure();
+      var self = this;
+      toast("AEROMEDICAL SCRAMBLE — DEPLOY x3");
+      [0, 520, 1040].forEach(function (d) {
+        setTimeout(function () { self.tone(740, 0.32, "square", 0.18, self.stingGain, 1180); }, d);
+      });
+      try {
+        if (window.speechSynthesis) {
+          window.speechSynthesis.cancel();
+          for (var i = 0; i < 3; i++) window.speechSynthesis.speak(new SpeechSynthesisUtterance("Aeromedical scramble. Deploy immediately."));
+        }
+      } catch (e) {}
+    },
+
+    ttMedExtractionAlert: function () {
+      this.ensure();
+      var self = this;
+      toast("PLATINUM PRIORITY — BIOMETRIC ALERT CONFIRMED. AV EXTRACTION INITIATED.");
+      self.tone(110, 1.1, "sawtooth", 0.18, self.stingGain, 880);
+      self.noise(0.9, 0.12, 420);
+      [0, 360, 720].forEach(function (d) {
+        setTimeout(function () { self.tone(1046.5, 0.14, "square", 0.18, self.stingGain, 1567.9); }, d);
+      });
+      try {
+        if (window.speechSynthesis) {
+          window.speechSynthesis.cancel();
+          window.speechSynthesis.speak(new SpeechSynthesisUtterance("Platinum Priority. Biometric Alert Confirmed. AV Extraction Initiated."));
+        }
+      } catch (e) {}
+    },
+
+    codeBlue: function () {
+      this.ensure();
+      var self = this;
+      toast("CODE BLUE — CRITICAL PATIENT ALARM");
+      [0, 350, 700, 1050].forEach(function (d) {
+        setTimeout(function () { self.tone(1046.5, 0.2, "square", 0.18, self.stingGain); }, d);
+      });
+    },
+
+    scanPulse: function (mode) {
+      if (!this.ctx || this.muted) return;
+      if (mode.indexOf("MRI T1") >= 0) this.tone(185, 0.11, "square", 0.08, this.ambGain);
+      else if (mode.indexOf("MRI T2") >= 0) this.tone(125, 0.14, "sawtooth", 0.09, this.ambGain);
+      else if (mode.indexOf("MRI DWI") >= 0) this.tone(240, 0.09, "square", 0.08, this.ambGain, 420);
+      else this.tone(420, 0.08, "sine", 0.06, this.ambGain);
+    }
+  };
+
+  function checkNewCalls() {
+    var added = false;
+    (state.calls || []).forEach(function (c) {
+      if (!knownCallIds[c.id]) { knownCallIds[c.id] = true; added = true; }
+    });
+    if (added && (ui.stingAnywhere || ui.view === "dispatch")) {
+      SummitAudio.playDispatchSting();
+    }
+  }
+
+  /* ==================== 8. ZOLL-INSPIRED CANVAS MONITOR & SCANS ==================== */
+  var zollPhase = 0;
+  function drawZoll() {
+    var canvas = document.getElementById("zoll-canvas");
+    if (!canvas) return;
+    try {
+      var rect = canvas.getBoundingClientRect();
+      var w = Math.max(240, Math.floor(rect.width || 600));
+      var h = Math.max(120, Math.floor(rect.height || 170));
+      if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+      var ctx = canvas.getContext("2d");
+      if (!ctx) return;
+      var pt = activePatient();
+      var hr = pt ? pt.vitals.hr : 78;
+      var spo2 = pt ? pt.vitals.spo2 : 98;
+      ctx.fillStyle = "#02060D";
+      ctx.fillRect(0, 0, w, h);
+      // Grid
+      ctx.strokeStyle = "rgba(30, 58, 95, 0.35)";
+      ctx.lineWidth = 1;
+      for (var gx = 0; gx < w; gx += 32) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, h); ctx.stroke(); }
+      for (var gy = 0; gy < h; gy += 28) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke(); }
+      // ECG Lead II (Green)
+      ctx.strokeStyle = "#22C55E";
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      var freq = Math.max(0.6, hr / 75);
+      for (var x = 0; x < w; x++) {
+        var ph = ((x * 0.045 * freq) + zollPhase) % (Math.PI * 2);
+        var y = 0;
+        if (ph > 0.6 && ph < 0.9) y = -6 * Math.sin((ph - 0.6) / 0.3 * Math.PI);
+        else if (ph > 1.3 && ph < 1.42) y = 8;
+        else if (ph >= 1.42 && ph < 1.56) y = -36;
+        else if (ph >= 1.56 && ph < 1.7) y = 14;
+        else if (ph > 2.2 && ph < 2.9) y = -10 * Math.sin((ph - 2.2) / 0.7 * Math.PI);
+        var py = h * 0.36 + y;
+        if (x === 0) ctx.moveTo(x, py); else ctx.lineTo(x, py);
+      }
+      ctx.stroke();
+      // Pleth SpO2 (Cyan)
+      ctx.strokeStyle = "#06B6D4";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      var amp = Math.max(6, (spo2 - 70) * 0.55);
+      for (var x2 = 0; x2 < w; x2++) {
+        var p2 = ((x2 * 0.045 * freq) + zollPhase - 1.1) % (Math.PI * 2);
+        var py2 = h * 0.76 - amp * Math.pow(Math.max(0, Math.sin(p2)), 1.5);
+        if (x2 === 0) ctx.moveTo(x2, py2); else ctx.lineTo(x2, py2);
+      }
+      ctx.stroke();
+      zollPhase += 0.08 * freq;
+    } catch (e) {}
+  }
+
+  function drawScanCanvas() {
+    var canvas = document.getElementById("scan-canvas");
+    if (!canvas) return;
+    try {
+      var rect = canvas.getBoundingClientRect();
+      var w = Math.max(240, Math.floor(rect.width || 500));
+      var h = Math.max(120, Math.floor(rect.height || 150));
+      if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+      var ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#030712";
+      ctx.fillRect(0, 0, w, h);
+      var rows = Math.floor((ui.scanProgress / 100) * h);
+      for (var y = 0; y < rows; y += 2) {
+        var lum = Math.floor(35 + 180 * Math.abs(Math.sin(y * 0.09 + (ui.scanMode.length))));
+        ctx.fillStyle = "rgb(" + lum + "," + lum + "," + Math.min(255, lum + 18) + ")";
+        var half = Math.max(12, Math.floor(60 * Math.sin(Math.min(Math.PI, (y / h) * Math.PI))));
+        ctx.fillRect(w / 2 - half, y, half * 2, 2);
+      }
+      ctx.fillStyle = "#22D3EE";
+      ctx.font = "bold 12px monospace";
+      ctx.fillText(ui.scanMode + " · " + Math.round(ui.scanProgress) + "%", 10, 18);
+    } catch (e) {}
+  }
+
+  /* ==================== 9. DEGRADATION, RANDOM ILLNESS & SLA TIMERS ==================== */
+  setInterval(function () {
+    var changed = false;
+    state.patients.forEach(function (p) {
+      var activeIlls = (p.illnesses || []).map(function (id) {
+        return allIllnesses().find(function (i) { return i.id === id; });
+      }).filter(Boolean);
+      var totalDeg = activeIlls.reduce(function (acc, i) { return acc + (Number(i.degradePerTick) || 0); }, 0);
+      if (totalDeg > 0 && p.stability > 0) {
+        p.stability = Math.max(0, p.stability - totalDeg);
+        if (p.stability < 60) p.vitals.hr = Math.min(185, p.vitals.hr + 0.6);
+        if (p.stability < 45) p.vitals.spo2 = Math.max(68, p.vitals.spo2 - 0.35);
+        p.status = statusFromStability(p.stability);
+        changed = true;
+      }
+      // Random illness simulator
+      if (p.randomIll && p.randomIll.enabled) {
+        p.randomIll.remaining = Math.max(0, (p.randomIll.remaining || p.randomIll.intervalSec) - 2);
+        if (p.randomIll.remaining === 0) {
+          p.randomIll.remaining = p.randomIll.intervalSec;
+          var pool = allIllnesses().filter(function (i) {
+            return (i.caliber === "mild" && p.randomIll.mild) || (i.caliber === "mod" && p.randomIll.mod) || (i.caliber === "maj" && p.randomIll.maj);
+          });
+          if (pool.length) {
+            var pick = pool[Math.floor(Math.random() * pool.length)];
+            if (p.illnesses.indexOf(pick.id) < 0) p.illnesses.push(pick.id);
+            toast("Random illness triggered for " + p.fullName + ": " + pick.name);
+            changed = true;
+          }
+        }
+      }
+    });
+    if (changed) {
+      saveState();
+      var sb = document.getElementById("pt-stab-val");
+      var ap = activePatient();
+      if (sb && ap) sb.textContent = Math.round(ap.stability) + "% (" + ap.status + ")";
+    }
+  }, 2000);
+
+  setInterval(function () {
+    if (state.ttMedState && state.ttMedState.slaActive && state.ttMedState.slaRemaining > 0) {
+      state.ttMedState.slaRemaining = Math.max(0, state.ttMedState.slaRemaining - 1);
+      var el = document.getElementById("ttmed-sla-display");
+      if (el) el.textContent = "SLA " + fmtMMSS(state.ttMedState.slaRemaining);
+      if (state.ttMedState.slaRemaining === 0) {
+        state.ttMedState.slaActive = false;
+        toast("TT-MED 3:00 EXTRACTION SLA EXPIRED — ESCALATE AV ESCORT");
+        saveState();
+        render();
+      }
+    }
+  }, 1000);
+
+  setInterval(drawZoll, 90);
+
+  /* ==================== 10. VIEW RENDERERS ==================== */
+  function renderAuth() {
+    var ills = allIllnesses();
+    var logoStrip = '<div class="logo-strip">' +
+      [
+        ["system", "Health System"], ["hospital", "Hospital"], ["ems", "Paramedic EMS"],
+        ["aero", "Aeromedical"], ["urgent", "Urgent Care"], ["family", "Family Med"], ["ttmed", "TT-MED Sci-Fi"]
+      ].map(function (it) {
+        return '<div class="logo-tile">' + LOGOS[it[0]] + '<div class="xs"><strong>' + it[1] + '</strong></div></div>';
+      }).join("") + '</div>';
+
+    var formHtml = ui.authTab === "login"
+      ? '<div class="col">' +
+          '<div><label for="login-user">Username</label><input id="login-user" autocomplete="username" placeholder="Enter username"></div>' +
+          '<div><label for="login-pass">Password</label><input id="login-pass" type="password" autocomplete="current-password" placeholder="Enter password"></div>' +
+          '<button class="btn btn-primary" data-action="do-login">Sign In</button>' +
+        '</div>'
+      : '<div class="col">' +
+          '<div class="grid grid-2">' +
+            '<div><label for="reg-user">Username</label><input id="reg-user" placeholder="e.g. j.doe"></div>' +
+            '<div><label for="reg-pass">Password</label><input id="reg-pass" type="password" placeholder="Create password"></div>' +
+          '</div>' +
+          '<div><label for="reg-name">Patient Full Name</label><input id="reg-name" placeholder="First and Last Name"></div>' +
+          '<div><label>Select Initial Feeling / Illnesses</label><div class="grid grid-2">' +
+            ills.slice(0, 8).map(function (il) {
+              var on = ui.regSelectedIll.indexOf(il.id) >= 0;
+              return '<button type="button" class="ill-btn ' + il.caliber + (on ? " active" : "") + '" data-action="reg-toggle-ill" data-ill="' + il.id + '">' +
+                '<strong>' + esc(il.name) + '</strong><span class="xs muted">' + il.caliber.toUpperCase() + '</span></button>';
+            }).join("") +
+          '</div></div>' +
+          '<button class="btn btn-primary" data-action="do-register">Create Patient Account</button>' +
+        '</div>';
+
+    return '<div class="auth-wrap">' + logoStrip +
+      '<div class="card">' +
+        '<div class="between mb-2"><div><h1>' + esc(state.settings.brandName) + '</h1><div class="small muted">' + esc(state.settings.tagline) + '</div></div>' +
+          '<div class="flex"><button class="btn btn-sm ' + (ui.authTab === "login" ? "btn-navy" : "btn-outline") + '" data-action="auth-tab" data-tab="login">Sign In</button>' +
+          '<button class="btn btn-sm ' + (ui.authTab === "register" ? "btn-primary" : "btn-outline") + '" data-action="auth-tab" data-tab="register">Create Patient Account</button></div>' +
+        '</div>' + formHtml +
+      '</div></div>';
+  }
+
+  function renderTopBar() {
+    var tabs = [{ id: "public", label: "Public Infoportal" }];
+    if (ui.user && ui.user.role === "Patient") {
+      tabs.unshift({ id: "patient", label: "Patient Portal" });
+    } else if (ui.user) {
+      tabs.push({ id: "dispatch", label: "Dispatch CAD" });
+      tabs.push({ id: "aero", label: "Aeromedical" });
+      tabs.push({ id: "ttmed", label: "Trauma Team (Sci-Fi)" });
+      tabs.push({ id: "ems", label: "Ground EMS" });
+      tabs.push({ id: "clinical", label: "Clinical & CPOE" });
+      if (ui.user.tier === "Manager" || ui.user.role === "Manager") {
+        tabs.push({ id: "admin", label: "Manager Admin" });
+      }
+    }
+    return (state.settings.bannerText ? '<div class="sys-banner">' + esc(state.settings.bannerText) + '</div>' : '') +
+      '<div class="topbar"><div class="between">' +
+        '<div class="flex">' + LOGOS.system.replace("<svg ", '<svg style="width:34px;height:34px;" ') +
+          '<div><strong>' + esc(state.settings.brandName) + '</strong><div class="xs" style="color:#94A3B8;">' + esc(ui.user ? (ui.user.fullName + " · " + ui.user.role) : "Guest") + '</div></div></div>' +
+        '<div class="flex"><button class="btn btn-xs btn-outline" data-action="logout">Sign Out</button></div>' +
+      '</div><div class="nav-bar">' +
+        tabs.map(function (t) {
+          var cls = "nav-btn" + (t.id === "ttmed" ? " ttmed-btn" : "") + (ui.view === t.id ? " active" : "");
+          return '<button class="' + cls + '" data-action="nav" data-view="' + t.id + '">' + esc(t.label) + '</button>';
+        }).join("") +
+      '</div></div>';
+  }
+
+  function renderPublic() {
+    return '<div class="card mb-2"><div class="between"><div class="flex">' + LOGOS.hospital.replace("<svg ", '<svg style="width:42px;height:42px;" ') +
+      '<div><h2>Public Patient Status Board</h2><div class="small muted">Real-time read-only status monitor</div></div></div>' +
+      '<span class="badge b-teal">' + state.patients.length + ' Registered</span></div></div>' +
+      '<div class="card"><div class="scroll-x"><table><thead><tr><th>Patient</th><th>Status</th><th>Location</th><th>Coverage</th></tr></thead><tbody>' +
+      (state.patients.length ? state.patients.map(function (p) {
+        var stCls = p.status === "Critical" ? "b-red" : (p.status === "Serious" ? "b-amber" : "b-green");
+        return '<tr><td><strong>' + esc(p.fullName) + '</strong></td><td><span class="badge ' + stCls + '">' + esc(p.status) + '</span></td>' +
+          '<td>' + esc(describeLocation(p.location)) + '</td><td>' + esc(p.ttTier || "Standard") + '</td></tr>';
+      }).join("") : '<tr><td colspan="4" class="muted">No patients currently admitted.</td></tr>') +
+      '</tbody></table></div></div>';
+  }
+
+  function describeLocation(loc) {
+    if (!loc || loc === "home") return "Home / Community";
+    if (loc.indexOf("unit:") === 0) {
+      var u = state.units.find(function (x) { return x.id === loc.slice(5); });
+      return u ? ("Aboard " + u.callsign) : "In Transit";
+    }
+    if (loc.indexOf("room:") === 0) {
+      var parts = loc.split(":");
+      var f = state.facilities.find(function (x) { return x.id === parts[1]; });
+      var r = f ? f.rooms.find(function (y) { return y.id === parts[2]; }) : null;
+      return f && r ? (f.name + " · " + r.label) : "Facility Room";
+    }
+    return loc;
+  }
+
+  function renderPatientPortal() {
+    var p = activePatient();
+    if (!p) return '<div class="card">No patient profile linked.</div>';
+    if (!p.fullName || !p.onboarded) {
+      return '<div class="card"><h2>Complete Your Patient Profile</h2>' +
+        '<div class="mt-2"><label for="ob-name">Full Name</label><input id="ob-name" value="' + esc(p.fullName) + '"></div>' +
+        '<div class="mt-2"><label>Select Initial Symptoms / Illnesses</label><div class="grid grid-3">' +
+          allIllnesses().map(function (il) {
+            var on = ui.onboardSelectedIll.indexOf(il.id) >= 0;
+            return '<button class="ill-btn ' + il.caliber + (on ? " active" : "") + '" data-action="ob-toggle-ill" data-ill="' + il.id + '"><strong>' + esc(il.name) + '</strong><span class="xs muted">' + il.caliber.toUpperCase() + '</span></button>';
+          }).join("") +
+        '</div></div>' +
+        '<button class="btn btn-primary mt-2" data-action="ob-save">Save Profile &amp; Enter Portal</button></div>';
+    }
+    var ri = p.randomIll || { enabled: false, intervalSec: 120, remaining: 120, mild: true, mod: true, maj: false };
+    return '<div class="grid grid-2 mb-2">' +
+      '<div class="card"><div class="between mb-1"><h2>' + esc(p.fullName) + '</h2>' +
+        '<span id="pt-stab-val" class="badge ' + (p.status === "Critical" ? "b-red" : "b-teal") + '">' + Math.round(p.stability) + '% (' + esc(p.status) + ')</span></div>' +
+        '<div class="small muted mb-2">Location: ' + esc(describeLocation(p.location)) + ' · Coverage: ' + esc(p.ttTier || "Standard") + '</div>' +
+        '<div class="flex"><button class="btn btn-danger btn-sm" data-action="call-911">Call 911 Dispatch</button>' +
+        '<select id="pt-tt-tier" style="width:auto;">' + ["Standard", "Silver", "Gold", "Platinum"].map(function (tr) { return '<option ' + ((p.ttTier || "Standard") === tr ? "selected" : "") + '>' + tr + '</option>'; }).join("") + '</select></div>' +
+      '</div>' +
+      '<div class="card"><h3 class="mb-1">Random Illness Simulator</h3>' +
+        '<div class="between mb-1"><label style="margin:0;"><input id="ri-on" type="checkbox" style="width:auto;" ' + (ri.enabled ? "checked" : "") + '> Auto Random Illnesses</label>' +
+        '<span class="mono small">' + (ri.enabled ? ("Next: " + fmtMMSS(ri.remaining)) : "Paused") + '</span></div>' +
+        '<div class="flex mb-1"><input id="ri-sec" type="range" min="15" max="1800" step="15" value="' + ri.intervalSec + '" style="flex:1;"><span class="mono xs">' + ri.intervalSec + 's</span></div>' +
+        '<div class="between"><div class="flex xs">' +
+          '<label style="margin:0;"><input id="ri-mild" type="checkbox" style="width:auto;" ' + (ri.mild ? "checked" : "") + '> Mild</label>' +
+          '<label style="margin:0;"><input id="ri-mod" type="checkbox" style="width:auto;" ' + (ri.mod ? "checked" : "") + '> Mod</label>' +
+          '<label style="margin:0;"><input id="ri-maj" type="checkbox" style="width:auto;" ' + (ri.maj ? "checked" : "") + '> Major</label>' +
+        '</div><button class="btn btn-outline btn-xs" data-action="ri-trigger">Trigger Now</button></div>' +
+      '</div></div>' +
+      '<div class="card"><h3 class="mb-2">Illness &amp; Symptom Selector (Tap to Toggle)</h3><div class="grid grid-3">' +
+        allIllnesses().map(function (il) {
+          var on = (p.illnesses || []).indexOf(il.id) >= 0;
+          return '<button class="ill-btn ' + il.caliber + (on ? " active" : "") + '" data-action="pt-toggle-ill" data-ill="' + il.id + '">' +
+            '<strong>' + esc(il.name) + '</strong><span class="xs muted">' + il.caliber.toUpperCase() + (il.degradePerTick > 0 ? " · -" + il.degradePerTick.toFixed(2) + "%/2s" : " · Stable") + '</span></button>';
+        }).join("") +
+      '</div></div>';
+  }
+
+  function renderMDT(channel) {
+    var msgs = state.mdt.filter(function (m) { return m.channel === "ALL" || m.channel === channel; }).slice(-30);
+    return '<div class="card mt-2"><h3 class="mb-1">MDT / CAD Radio Feed (' + esc(channel) + ')</h3>' +
+      '<div style="max-height:160px;overflow-y:auto;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:8px;padding:8px;margin-bottom:8px;">' +
+        msgs.map(function (m) { return '<div class="xs mb-1"><span class="mono muted">' + fmtTime(m.ts) + '</span> <strong>' + esc(m.from) + ':</strong> ' + esc(m.text) + '</div>'; }).join("") +
+      '</div><div class="flex"><input id="mdt-input" placeholder="Transmit message to ' + esc(channel) + '..." style="flex:1;"><button class="btn btn-navy btn-sm" data-action="mdt-send" data-channel="' + esc(channel) + '">Send</button></div></div>';
+  }
+
+  function renderDispatch() {
+    return '<div class="card mb-2"><div class="between"><div><h2>Dispatch CAD Console</h2><div class="small muted">Active 911 queue, alerts &amp; unit assignments</div></div>' +
+      '<div class="flex"><button class="btn btn-danger btn-sm" data-action="test-sting">Test 911 Sting</button>' +
+      '<button class="btn btn-amber btn-sm" data-action="denver-tone">Denver Fire Tone</button>' +
+      '<button class="btn btn-aero btn-sm" data-action="aero-scramble">Aero Scramble (x3)</button></div></div></div>' +
+      '<div class="card mb-2"><h3 class="mb-2">911 Emergency Calls</h3><div class="scroll-x"><table><thead><tr><th>Time</th><th>Patient</th><th>Location</th><th>Status</th><th>Action</th></tr></thead><tbody>' +
+      (state.calls.length ? state.calls.map(function (c) {
+        return '<tr><td class="mono xs">' + fmtTime(c.ts) + '</td><td><strong>' + esc(c.patientName) + '</strong></td><td>' + esc(c.location) + '</td>' +
+          '<td><span class="badge ' + (c.status === "Open" ? "b-red" : "b-green") + '">' + esc(c.status) + '</span></td>' +
+          '<td><button class="btn btn-xs btn-primary" data-action="close-call" data-call="' + c.id + '">Acknowledge</button></td></tr>';
+      }).join("") : '<tr><td colspan="5" class="muted">No active 911 calls.</td></tr>') +
+      '</tbody></table></div></div>' + renderMDT("ALL");
+  }
+
+  function renderFleetView(kind) {
+    var units = state.units.filter(function (u) {
+      if (kind === "aero") return u.type === "Helicopter";
+      return u.type === "Ambulance" || u.type === "Rescue Squad" || u.type === "Supervisor";
+    });
+    return '<div class="card mb-2"><div class="between"><div class="flex">' + (kind === "aero" ? LOGOS.aero : LOGOS.ems).replace("<svg ", '<svg style="width:44px;height:44px;" ') +
+      '<div><h2>' + (kind === "aero" ? "Aeromedical Flight Operations" : "Ground EMS Operations") + '</h2><div class="small muted">Atomic Pickup &amp; Room Transfers</div></div></div>' +
+      '<button class="btn btn-sm ' + (kind === "aero" ? "btn-aero" : "btn-amber") + '" data-action="' + (kind === "aero" ? "aero-scramble" : "denver-tone") + '">' +
+      (kind === "aero" ? "Scramble Klaxon (x3)" : "Denver Fire Alert Tone") + '</button></div></div>' +
+      '<div class="grid grid-2">' + units.map(function (u) {
+        var aboard = u.patientId ? getPatientById(u.patientId) : null;
+        return '<div class="card"><div class="between mb-1"><h3>' + esc(u.callsign) + '</h3>' +
+          '<select style="width:auto;" data-action="unit-status" data-unit="' + u.id + '">' +
+            ["In Service", "On Mission", "Out of Service"].map(function (s) { return '<option ' + (u.status === s ? "selected" : "") + '>' + s + '</option>'; }).join("") +
+          '</select></div><div class="xs muted mb-2">' + esc(u.type) + ' · Posting: ' + esc(u.posting) + '</div>' +
+          (aboard ? '<div class="p-2" style="background:#F0FDFA;border:1px solid #14B8A6;border-radius:8px;"><strong>Aboard:</strong> ' + esc(aboard.fullName) + ' (' + Math.round(aboard.stability) + '%)' +
+            '<div class="flex mt-1"><select id="drop-' + u.id + '" style="width:auto;">' +
+              state.facilities.map(function (f) { return f.rooms.filter(function (r) { return !r.patientId; }).map(function (r) { return '<option value="room:' + f.id + ':' + r.id + '">' + esc(f.name) + ' - ' + esc(r.label) + '</option>'; }).join(""); }).join("") +
+            '</select><button class="btn btn-xs btn-primary" data-action="drop-patient" data-unit="' + u.id + '">Unit → Room</button></div></div>'
+          : '<div class="flex"><select id="pick-' + u.id + '" style="width:auto;">' +
+              state.patients.map(function (p) { return '<option value="' + p.id + '">' + esc(p.fullName) + ' (' + esc(describeLocation(p.location)) + ')</option>'; }).join("") +
+            '</select><button class="btn btn-xs btn-navy" data-action="pickup-patient" data-unit="' + u.id + '">Pickup → Unit</button></div>') +
+        '</div>';
+      }).join("") + '</div>' + renderMDT(kind === "aero" ? "AERO" : "EMS");
+  }
+
+  function renderTraumaTeamSciFi() {
+    var units = state.units.filter(function (u) { return u.type === "TT-MED AV"; });
+    var sectors = ["Orbital Pad Alpha", "Industrial Sector 4", "High-Rise Roof LZ", "Red Desert Outpost"];
+    var etaMap = { Platinum: "3:00", Gold: "5:00", Silver: "7:00", Standard: "12:00" };
+    var tm = state.ttMedState || { activeSector: "Orbital Pad Alpha", slaRemaining: 0, slaActive: false };
+    return '<div class="ttmed-shell ' + (tm.slaActive ? "alert-active " : "") + 'mb-2"><div class="between">' +
+      '<div class="flex">' + LOGOS.ttmed.replace("<svg ", '<svg style="width:62px;height:52px;" ') +
+        '<div><h2 style="color:#FFF;">SummitCare Trauma Response <span style="color:#00D2D3;">(TT-MED)</span></h2>' +
+        '<div class="small" style="color:#94A3B8;">Tactical AV Medevac · Biometric Auto-Dispatch · Armed Security Extraction</div></div></div>' +
+      '<div class="flex"><span id="ttmed-sla-display" class="ttmed-sla ' + (tm.slaActive ? "" : "standby") + '">' + (tm.slaActive ? ("SLA " + fmtMMSS(tm.slaRemaining)) : "SLA STANDBY") + '</span>' +
+        '<button class="btn btn-danger btn-sm" data-action="ttmed-alert">Trigger Biometric Alert (3:00 SLA)</button>' +
+        (tm.slaActive ? '<button class="btn btn-outline btn-xs" style="background:#0F1621;color:#FFF;border-color:#00D2D3;" data-action="ttmed-clear">Stand Down</button>' : '') +
+      '</div></div></div>' +
+      '<div class="ttmed-shell mb-2"><div class="between mb-1"><h3 style="color:#00D2D3;">Tactical Sector &amp; LZ Status</h3><span class="xs" style="color:#94A3B8;">Synced to MDT Dispatch</span></div>' +
+      '<div class="flex">' + sectors.map(function (lz) { return '<button class="ttmed-lz-btn ' + (tm.activeSector === lz ? "active" : "") + '" data-action="ttmed-lz" data-lz="' + esc(lz) + '">' + esc(lz) + '</button>'; }).join("") + '</div></div>' +
+      '<div class="grid grid-2 mb-2">' + units.map(function (u) {
+        var aboard = u.patientId ? getPatientById(u.patientId) : null;
+        return '<div class="ttmed-card ' + (u.status === "On Extraction" ? "extraction" : "") + '">' +
+          '<div class="between mb-1"><h3 style="color:#FFF;">' + esc(u.callsign) + '</h3>' +
+            '<select style="width:auto;background:#0B1017;color:#00D2D3;border-color:#00D2D3;" data-action="unit-status" data-unit="' + u.id + '">' +
+              ["In Service", "Standby", "On Extraction", "Out of Service"].map(function (st) { return '<option ' + (u.status === st ? "selected" : "") + '>' + st + '</option>'; }).join("") +
+            '</select></div>' +
+          '<div class="between mb-2" style="padding:6px 8px;background:#0B1017;border:1px solid #1E293B;border-radius:6px;">' +
+            '<span class="xs">Armed Security Escort</span>' +
+            '<button class="btn btn-xs ' + (u.armedEscort ? "btn-danger" : "btn-outline") + '" data-action="ttmed-escort" data-unit="' + u.id + '">' + (u.armedEscort ? "ARMED: ON" : "ESCORT: OFF") + '</button></div>' +
+          (aboard ? '<div class="p-2" style="background:#0B1017;border:1px solid #FF2A5F;border-radius:8px;"><strong>Aboard:</strong> ' + esc(aboard.fullName) + ' (' + Math.round(aboard.stability) + '%)</div>'
+          : '<div class="flex"><select id="pick-' + u.id + '" style="width:auto;background:#0B1017;color:#FFF;border-color:#334155;">' +
+              state.patients.map(function (p) { return '<option value="' + p.id + '">' + esc(p.fullName) + ' [' + esc(p.ttTier || "Standard") + ' · ETA ' + (etaMap[p.ttTier || "Standard"] || "12:00") + ']</option>'; }).join("") +
+            '</select><button class="btn btn-xs btn-aero" data-action="pickup-patient" data-unit="' + u.id + '">Extract → AV</button></div>') +
+        '</div>';
+      }).join("") + '</div>' +
+      '<div class="ttmed-shell"><h3 style="color:#00D2D3;" class="mb-2">Coverage Tier Priority Roster</h3><div class="scroll-x"><table><thead><tr><th>Patient</th><th>Tier</th><th>ETA</th><th>Status</th><th>Set Tier</th></tr></thead><tbody>' +
+      (state.patients.length ? state.patients.map(function (p) {
+        var tr = p.ttTier || "Standard";
+        var cls = tr === "Platinum" ? "tt-plat" : (tr === "Gold" ? "tt-gold" : (tr === "Silver" ? "tt-silv" : "tt-std"));
+        return '<tr><td><strong>' + esc(p.fullName) + '</strong></td><td><span class="badge ' + cls + '">' + tr + '</span></td><td class="mono">' + (etaMap[tr] || "12:00") + '</td><td>' + esc(p.status) + '</td>' +
+          '<td><select style="width:auto;background:#0B1017;color:#FFF;border-color:#334155;" data-action="ttmed-tier" data-patient="' + p.id + '">' +
+            ["Platinum", "Gold", "Silver", "Standard"].map(function (o) { return '<option ' + (tr === o ? "selected" : "") + '>' + o + '</option>'; }).join("") +
+          '</select></td></tr>';
+      }).join("") : '<tr><td colspan="5" style="color:#94A3B8;">No patients registered.</td></tr>') +
+      '</tbody></table></div></div>' + renderMDT("TT-MED");
+  }
+
+  function renderClinical() {
+    var pt = activePatient();
+    var cats = ["All", "Airway & Breathing", "Circulation & Vascular", "Cardiac & Medications", "Trauma & Immobilization", "Neuro & Sedation", "Bedside Procedures", "Urgent Care & Family Med", "Critical Care & Surgical", "Tier 7: Sci-Fi Trauma Team / Tactical AV"];
+    var q = (ui.txSearch || "").toLowerCase();
+    var list = allTreatments().filter(function (tx) {
+      if (ui.txCat !== "All" && tx.cat !== ui.txCat) return false;
+      if (q && tx.name.toLowerCase().indexOf(q) < 0 && tx.cat.toLowerCase().indexOf(q) < 0) return false;
+      return true;
+    });
+    return '<div class="card mb-2"><div class="between"><div class="flex"><label style="margin:0;">Active Patient:</label>' +
+      '<select id="clin-pt-sel" style="width:auto;">' +
+        (state.patients.length ? state.patients.map(function (p) { return '<option value="' + p.id + '" ' + (pt && pt.id === p.id ? "selected" : "") + '>' + esc(p.fullName) + ' (' + esc(p.status) + ')</option>'; }).join("") : '<option value="">No patients</option>') +
+      '</select></div><button class="btn btn-danger btn-sm" data-action="code-blue">Code Blue Alarm</button></div></div>' +
+      (pt ? '<div class="zoll-wrap mb-2"><div class="zoll-grid"><canvas id="zoll-canvas"></canvas><div class="col">' +
+        '<div class="vital-box"><span class="xs muted">HR</span><span class="vital-val" style="color:#22C55E;">' + Math.round(pt.vitals.hr) + '</span></div>' +
+        '<div class="vital-box"><span class="xs muted">SpO2</span><span class="vital-val" style="color:#06B6D4;">' + Math.round(pt.vitals.spo2) + '%</span></div>' +
+        '<div class="vital-box"><span class="xs muted">BP</span><span class="vital-val" style="color:#F59E0B;">' + Math.round(pt.vitals.bpSys) + '/' + Math.round(pt.vitals.bpDia) + '</span></div>' +
+        '<div class="vital-box"><span class="xs muted">TEMP</span><span class="vital-val" style="color:#E2E8F0;">' + pt.vitals.temp.toFixed(1) + '°C</span></div>' +
+      '</div></div></div>' +
+      '<div class="grid grid-2 mb-2"><div class="card"><h3 class="mb-1">Acoustic Diagnostics &amp; Scans</h3>' +
+        '<div class="flex mb-2"><select id="scan-mode-sel" style="width:auto;">' +
+          ["MRI T1-Weighted", "MRI T2-Weighted", "MRI DWI Diffusion", "CT Head/Trauma", "Portable X-Ray", "POCUS FAST", "12-Lead ECG"].map(function (m) { return '<option ' + (ui.scanMode === m ? "selected" : "") + '>' + m + '</option>'; }).join("") +
+        '</select><button class="btn btn-navy btn-sm" data-action="run-scan">Run Scan</button></div><canvas id="scan-canvas"></canvas></div>' +
+        '<div class="card"><h3 class="mb-1">Facility Rooms &amp; Beds</h3>' +
+          state.facilities.map(function (f) { return '<div class="mb-1"><strong>' + esc(f.name) + '</strong><div class="flex mt-1">' + f.rooms.map(function (r) { var occ = r.patientId ? getPatientById(r.patientId) : null; return '<span class="badge ' + (occ ? "b-amber" : "b-green") + '">' + esc(r.label) + (occ ? (": " + esc(occ.fullName)) : " (Open)") + '</span>'; }).join("") + '</div></div>'; }).join("") +
+        '</div></div>' +
+      '<div class="card mb-2"><div class="between mb-2"><h3>Treatments &amp; Clinical Orders (CPOE)</h3><span class="badge b-blue">' + list.length + ' Available</span></div>' +
+        '<div class="flex mb-2">' + BUNDLES.map(function (b) { return '<button class="btn btn-xs btn-outline" data-action="run-bundle" data-bundle="' + b.id + '">' + esc(b.name) + '</button>'; }).join("") + '</div>' +
+        '<div class="flex mb-2"><input id="tx-search" placeholder="Search 95+ treatments..." value="' + esc(ui.txSearch) + '" style="flex:1;"><select id="tx-cat" style="width:auto;">' + cats.map(function (c) { return '<option ' + (ui.txCat === c ? "selected" : "") + '>' + esc(c) + '</option>'; }).join("") + '</select></div>' +
+        '<div class="scroll-x" style="max-height:280px;overflow-y:auto;"><table><thead><tr><th>Treatment</th><th>Category</th><th>Tier</th><th>Dose / Route</th><th>Order</th></tr></thead><tbody>' +
+          list.map(function (tx) { return '<tr><td><strong>' + esc(tx.name) + '</strong></td><td class="xs muted">' + esc(tx.cat) + '</td><td><span class="badge">T' + tx.tier + '</span></td><td class="xs">' + esc(tx.dose) + ' · ' + esc(tx.route) + '</td><td><button class="btn btn-xs btn-primary" data-action="apply-tx" data-tx="' + tx.id + '">Administer</button></td></tr>'; }).join("") +
+        '</tbody></table></div></div>' +
+      '<div class="card"><h3 class="mb-1">MAR / Intervention Flowsheet</h3><div class="scroll-x"><table><thead><tr><th>Time</th><th>Treatment</th><th>Effect</th><th>Action</th></tr></thead><tbody>' +
+        ((pt.mar || []).length ? pt.mar.map(function (m) { return '<tr><td class="mono xs">' + fmtTime(m.ts) + '</td><td><strong>' + esc(m.name) + '</strong></td><td class="xs">+' + m.stab + '% stab</td><td><button class="btn btn-xs btn-outline" data-action="undo-mar" data-mar="' + m.id + '">Undo</button></td></tr>'; }).join("") : '<tr><td colspan="4" class="muted">No interventions logged yet.</td></tr>') +
+      '</tbody></table></div></div>' : '<div class="card">Register or select a patient to open clinical monitoring and CPOE.</div>');
+  }
+
+  function renderAdmin() {
+    var tabs = [
+      ["settings", "Settings & Branding"], ["facilities", "Facilities & Rooms"],
+      ["units", "Fleet Units"], ["users", "Staff & Users"], ["backups", "Backups & Cloudflare KV"]
+    ];
+    var body = "";
+    if (ui.adminTab === "settings") {
+      body = '<div class="col">' +
+        '<div><label>Brand Name</label><input id="ad-brand" value="' + esc(state.settings.brandName) + '"></div>' +
+        '<div><label>Tagline</label><input id="ad-tag" value="' + esc(state.settings.tagline) + '"></div>' +
+        '<div><label>Global System Banner</label><input id="ad-banner" value="' + esc(state.settings.bannerText) + '"></div>' +
+        '<button class="btn btn-primary btn-sm" style="width:auto;" data-action="ad-save-settings">Save Settings</button></div>';
+    } else if (ui.adminTab === "facilities") {
+      body = '<div class="flex mb-2"><input id="ad-fac-name" placeholder="New facility name" style="flex:1;"><input id="ad-fac-type" placeholder="Type (e.g. Hospital)" style="width:180px;"><button class="btn btn-primary btn-sm" data-action="ad-add-fac">Add Facility</button></div>' +
+        state.facilities.map(function (f) {
+          return '<div class="card mb-2"><div class="between"><strong>' + esc(f.name) + ' <span class="xs muted">(' + esc(f.type) + ')</span></strong>' +
+            '<div class="flex"><input id="ad-rm-' + f.id + '" placeholder="New room label" style="width:150px;"><button class="btn btn-xs btn-navy" data-action="ad-add-room" data-fac="' + f.id + '">+ Room</button>' +
+            '<button class="btn btn-xs btn-danger" data-action="ad-del-fac" data-fac="' + f.id + '">Delete</button></div></div>' +
+            '<div class="flex mt-1">' + f.rooms.map(function (r) { return '<span class="badge">' + esc(r.label) + '</span>'; }).join("") + '</div></div>';
+        }).join("");
+    } else if (ui.adminTab === "units") {
+      body = '<div class="flex mb-2"><input id="ad-un-cs" placeholder="Callsign" style="width:150px;"><select id="ad-un-type" style="width:160px;"><option>Ambulance</option><option>Helicopter</option><option>TT-MED AV</option><option>Rescue Squad</option><option>Supervisor</option></select>' +
+        '<input id="ad-un-post" placeholder="Posting / Station" style="flex:1;"><button class="btn btn-primary btn-sm" data-action="ad-add-unit">Add Unit</button></div>' +
+        '<table><thead><tr><th>Callsign</th><th>Type</th><th>Posting</th><th>Action</th></tr></thead><tbody>' +
+        state.units.map(function (u) { return '<tr><td><strong>' + esc(u.callsign) + '</strong></td><td>' + esc(u.type) + '</td><td>' + esc(u.posting) + '</td><td><button class="btn btn-xs btn-danger" data-action="ad-del-unit" data-unit="' + u.id + '">Delete</button></td></tr>'; }).join("") +
+        '</tbody></table>';
+    } else if (ui.adminTab === "users") {
+      body = '<div class="flex mb-2"><input id="ad-u-user" placeholder="Username" style="width:140px;"><input id="ad-u-name" placeholder="Full Name" style="width:160px;"><input id="ad-u-pass" type="password" placeholder="Password" style="width:140px;">' +
+        '<select id="ad-u-role" style="width:140px;"><option>EMS</option><option>Aeromedical</option><option>Clinical</option><option>Dispatch</option><option>Supervisor</option><option>Manager</option></select>' +
+        '<button class="btn btn-primary btn-sm" data-action="ad-add-user">Add Staff</button></div>' +
+        '<table><thead><tr><th>Username</th><th>Name</th><th>Role</th><th>Action</th></tr></thead><tbody>' +
+        state.users.map(function (u) { return '<tr><td><strong>' + esc(u.username) + '</strong></td><td>' + esc(u.fullName) + '</td><td>' + esc(u.role) + '</td><td>' + (u.username === "talana.s" ? '<span class="badge b-teal">Primary</span>' : '<button class="btn btn-xs btn-danger" data-action="ad-del-user" data-user="' + u.id + '">Delete</button>') + '</td></tr>'; }).join("") +
+        '</tbody></table>';
+    } else if (ui.adminTab === "backups") {
+      body = '<div class="grid grid-2 mb-2"><div class="card"><h4 class="mb-1">Local Snapshot &amp; JSON Backups</h4>' +
+        '<div class="flex mb-2"><button class="btn btn-sm btn-primary" data-action="bk-snap">Save Local Snapshot</button>' +
+        '<button class="btn btn-sm btn-outline" data-action="bk-export">Export JSON</button></div>' +
+        '<label>Import JSON Backup</label><textarea id="bk-import-txt" rows="3" placeholder="Paste exported JSON..."></textarea>' +
+        '<button class="btn btn-sm btn-navy mt-1" data-action="bk-import">Restore JSON</button></div>' +
+        '<div class="card"><h4 class="mb-1">Cloudflare Workers KV Sync</h4>' +
+        '<label>Worker Endpoint URL</label><input id="cf-url" value="' + esc(state.settings.cfUrl) + '">' +
+        '<label class="mt-1">KV Key</label><input id="cf-key" value="' + esc(state.settings.cfKey) + '">' +
+        '<label class="mt-1">Sync Token (optional)</label><input id="cf-tok" type="password" placeholder="Entered per session">' +
+        '<div class="flex mt-2"><button class="btn btn-sm btn-aero" data-action="cf-push">Push to Cloud</button>' +
+        '<button class="btn btn-sm btn-outline" data-action="cf-pull">Pull from Cloud</button></div></div></div>' +
+        '<div class="card"><h4 class="mb-1">Audit Log (Latest)</h4><div class="xs mono" style="max-height:150px;overflow-y:auto;">' +
+          state.audit.slice(0, 25).map(function (a) { return '<div>' + fmtTime(a.ts) + ' [' + esc(a.actor) + '] ' + esc(a.action) + '</div>'; }).join("") +
+        '</div></div>';
+    }
+    return '<div class="card mb-2"><div class="between mb-2"><h2>Manager Admin Console</h2><div class="flex">' +
+      tabs.map(function (t) { return '<button class="btn btn-xs ' + (ui.adminTab === t[0] ? "btn-navy" : "btn-outline") + '" data-action="admin-tab" data-tab="' + t[0] + '">' + t[1] + '</button>'; }).join("") +
+      '</div></div>' + body + '</div>';
+  }
+
+  function renderAudioDock() {
+    var root = document.getElementById("audio-dock-root");
+    if (!root) return;
+    root.innerHTML = '<div class="audio-dock"><div class="audio-row">' +
+      '<div class="flex"><strong>Audio Engine:</strong>' +
+        '<button class="btn btn-xs ' + (SummitAudio.muted ? "btn-danger" : "btn-primary") + '" data-action="audio-mute">' + (SummitAudio.muted ? "Muted" : "Mute") + '</button>' +
+        '<button id="test-sting-btn" class="btn btn-xs btn-amber" data-action="test-sting">Test 911 Sting</button>' +
+        '<label style="margin:0;color:#CBD5E1;" class="flex"><input id="sting-any" type="checkbox" style="width:auto;" ' + (ui.stingAnywhere ? "checked" : "") + '> Sting Anywhere</label></div>' +
+      '<div class="flex">' +
+        '<span class="xs">Master</span><input type="range" min="0" max="1" step="0.05" value="' + SummitAudio.vols.master + '" data-vol="master">' +
+        '<span class="xs">Music</span><input type="range" min="0" max="1" step="0.05" value="' + SummitAudio.vols.music + '" data-vol="music">' +
+        '<span class="xs">Ambience</span><input type="range" min="0" max="1" step="0.05" value="' + SummitAudio.vols.amb + '" data-vol="amb">' +
+        '<span class="xs">Dispatch</span><input type="range" min="0" max="1" step="0.05" value="' + SummitAudio.vols.dispatch + '" data-vol="dispatch">' +
+      '</div></div></div>';
+  }
+
+  function render() {
+    var app = document.getElementById("app");
+    if (!app) return;
+    if (!ui.user) {
+      app.innerHTML = renderAuth();
+      renderAudioDock();
+      return;
+    }
+    var viewHtml = "";
+    if (ui.view === "public") viewHtml = renderPublic();
+    else if (ui.view === "patient") viewHtml = renderPatientPortal();
+    else if (ui.view === "dispatch") viewHtml = renderDispatch();
+    else if (ui.view === "aero") viewHtml = renderFleetView("aero");
+    else if (ui.view === "ems") viewHtml = renderFleetView("ems");
+    else if (ui.view === "ttmed") viewHtml = renderTraumaTeamSciFi();
+    else if (ui.view === "clinical") viewHtml = renderClinical();
+    else if (ui.view === "admin") viewHtml = renderAdmin();
+    app.innerHTML = renderTopBar() + '<div class="container">' + viewHtml + '</div>';
+    renderAudioDock();
+    if (ui.view === "clinical") { drawZoll(); drawScanCanvas(); }
+  }
+
+  /* ==================== 11. EVENT DELEGATION ==================== */
+  document.addEventListener("pointerdown", function () { SummitAudio.ensure(); }, { once: true });
+
+  document.addEventListener("click", function (ev) {
+    var el = ev.target && ev.target.closest ? ev.target.closest("[data-action]") : null;
+    if (!el) return;
+    var act = el.getAttribute("data-action");
+    if (!act) return;
+
+    if (act === "auth-tab") { ui.authTab = el.getAttribute("data-tab"); render(); }
+    else if (act === "reg-toggle-ill") {
+      var rid = el.getAttribute("data-ill");
+      var ix = ui.regSelectedIll.indexOf(rid);
+      if (ix >= 0) ui.regSelectedIll.splice(ix, 1); else ui.regSelectedIll.push(rid);
+      render();
+    }
+    else if (act === "do-login") {
+      var un = (document.getElementById("login-user").value || "").trim();
+      var pw = document.getElementById("login-pass").value || "";
+      var u = state.users.find(function (x) { return x.username.toLowerCase() === un.toLowerCase(); });
+      if (!u || hashPassword(pw, u.salt) !== u.hash) { toast("Invalid username or password."); return; }
+      ui.user = u;
+      ui.view = (u.role === "Patient") ? "patient" : (u.tier === "Manager" ? "clinical" : "dispatch");
+      SummitAudio.ensure();
+      render();
+    }
+    else if (act === "do-register") {
+      var ru = (document.getElementById("reg-user").value || "").trim();
+      var rp = document.getElementById("reg-pass").value || "";
+      var rn = (document.getElementById("reg-name").value || "").trim();
+      if (!ru || !rp || !rn) { toast("Username, password, and full name are required."); return; }
+      if (state.users.some(function (x) { return x.username.toLowerCase() === ru.toLowerCase(); })) { toast("Username already exists."); return; }
+      var salt = uid("salt");
+      var userObj = { id: uid("usr"), username: ru, fullName: rn, role: "Patient", tier: "Patient", division: "Patient", salt: salt, hash: hashPassword(rp, salt), createdAt: nowIso() };
+      var ptObj = {
+        id: uid("pt"), userId: userObj.id, fullName: rn, onboarded: true,
+        illnesses: ui.regSelectedIll.slice(), stability: 92, status: "Stable", location: "home",
+        ttTier: "Standard", vitals: { hr: 78, bpSys: 120, bpDia: 78, spo2: 98, rr: 16, temp: 36.8 },
+        randomIll: { enabled: false, intervalSec: 120, remaining: 120, mild: true, mod: true, maj: false },
+        mar: [], transfers: []
+      };
+      state.users.push(userObj);
+      state.patients.push(ptObj);
+      addAudit("Registered patient account: " + ru);
+      saveState();
+      ui.user = userObj;
+      ui.view = "patient";
+      SummitAudio.ensure();
+      render();
+    }
+    else if (act === "logout") { ui.user = null; render(); }
+    else if (act === "nav") { ui.view = el.getAttribute("data-view"); render(); }
+    else if (act === "admin-tab") { ui.adminTab = el.getAttribute("data-tab"); render(); }
+    else if (act === "audio-mute") { SummitAudio.muted = !SummitAudio.muted; SummitAudio.applyGains(); renderAudioDock(); }
+    else if (act === "test-sting") { SummitAudio.playDispatchSting(); }
+    else if (act === "denver-tone") { SummitAudio.denverFireTone(); }
+    else if (act === "aero-scramble") { SummitAudio.scrambleKlaxon(); }
+    else if (act === "code-blue") { SummitAudio.codeBlue(); }
+    else if (act === "ttmed-alert") {
+      state.ttMedState.slaActive = true;
+      state.ttMedState.slaRemaining = 180;
+      state.mdt.push({ id: uid("m"), channel: "TT-MED", from: "BIOMETRIC-AUTO", ts: nowIso(), text: "[PLATINUM PRIORITY] Biometric Alert at " + state.ttMedState.activeSector + ". 180s AV SLA active." });
+      SummitAudio.ttMedExtractionAlert();
+      saveState(); render();
+    }
+    else if (act === "ttmed-clear") { state.ttMedState.slaActive = false; state.ttMedState.slaRemaining = 0; saveState(); render(); }
+    else if (act === "ttmed-lz") {
+      state.ttMedState.activeSector = el.getAttribute("data-lz");
+      state.mdt.push({ id: uid("m"), channel: "TT-MED", from: "TAC-CMD", ts: nowIso(), text: "Active LZ set to " + state.ttMedState.activeSector });
+      saveState(); render();
+    }
+    else if (act === "ttmed-escort") {
+      var uE = state.units.find(function (x) { return x.id === el.getAttribute("data-unit"); });
+      if (uE) { uE.armedEscort = !uE.armedEscort; saveState(); render(); }
+    }
+    else if (act === "pt-toggle-ill") {
+      var pt = activePatient(); var iid = el.getAttribute("data-ill");
+      if (pt && iid) {
+        var idx = pt.illnesses.indexOf(iid);
+        if (idx >= 0) pt.illnesses.splice(idx, 1); else pt.illnesses.push(iid);
+        saveState(); render();
+      }
+    }
+    else if (act === "ri-trigger") {
+      var p2 = activePatient();
+      if (p2) {
+        var pool = allIllnesses();
+        var pick = pool[Math.floor(Math.random() * pool.length)];
+        if (pick && p2.illnesses.indexOf(pick.id) < 0) p2.illnesses.push(pick.id);
+        toast("Triggered: " + pick.name);
+        saveState(); render();
+      }
+    }
+    else if (act === "call-911") {
+      var p9 = activePatient();
+      if (p9) {
+        var call = { id: uid("call"), ts: nowIso(), patientId: p9.id, patientName: p9.fullName, location: describeLocation(p9.location), status: "Open" };
+        state.calls.unshift(call);
+        knownCallIds[call.id] = true;
+        state.mdt.push({ id: uid("m"), channel: "ALL", from: "911-CAD", ts: nowIso(), text: "NEW 911 CALL: " + p9.fullName + " at " + call.location });
+        SummitAudio.playDispatchSting();
+        saveState(); render();
+      }
+    }
+    else if (act === "close-call") {
+      var c = state.calls.find(function (x) { return x.id === el.getAttribute("data-call"); });
+      if (c) { c.status = "Acknowledged"; saveState(); render(); }
+    }
+    else if (act === "mdt-send") {
+      var inp = document.getElementById("mdt-input");
+      if (inp && inp.value.trim()) {
+        state.mdt.push({ id: uid("m"), channel: el.getAttribute("data-channel") || "ALL", from: ui.user ? ui.user.fullName : "UNIT", ts: nowIso(), text: inp.value.trim() });
+        inp.value = "";
+        saveState(); render();
+      }
+    }
+    else if (act === "pickup-patient") {
+      var uP = state.units.find(function (x) { return x.id === el.getAttribute("data-unit"); });
+      var selP = document.getElementById("pick-" + uP.id);
+      var ptP = selP ? getPatientById(selP.value) : null;
+      if (uP && ptP) {
+        // Atomic clear previous room/unit
+        state.facilities.forEach(function (f) { f.rooms.forEach(function (r) { if (r.patientId === ptP.id) r.patientId = null; }); });
+        state.units.forEach(function (u) { if (u.patientId === ptP.id) u.patientId = null; });
+        uP.patientId = ptP.id;
+        uP.status = (uP.type === "TT-MED AV") ? "On Extraction" : "On Mission";
+        ptP.location = "unit:" + uP.id;
+        toast(ptP.fullName + " transferred aboard " + uP.callsign);
+        saveState(); render();
+      }
+    }
+    else if (act === "drop-patient") {
+      var uD = state.units.find(function (x) { return x.id === el.getAttribute("data-unit"); });
+      var selD = document.getElementById("drop-" + uD.id);
+      if (uD && selD && selD.value) {
+        var pts = selD.value.split(":");
+        var fac = state.facilities.find(function (f) { return f.id === pts[1]; });
+        var rm = fac ? fac.rooms.find(function (r) { return r.id === pts[2]; }) : null;
+        var ptD = getPatientById(uD.patientId);
+        if (fac && rm && ptD) {
+          uD.patientId = null;
+          uD.status = "In Service";
+          rm.patientId = ptD.id;
+          ptD.location = "room:" + fac.id + ":" + rm.id;
+          toast(ptD.fullName + " transferred to " + fac.name + " · " + rm.label);
+          saveState(); render();
+        }
+      }
+    }
+    else if (act === "apply-tx") {
+      var ptT = activePatient();
+      var tx = allTreatments().find(function (x) { return x.id === el.getAttribute("data-tx"); });
+      if (ptT && tx) {
+        ptT.stability = Math.min(100, ptT.stability + tx.stab);
+        ptT.vitals.hr = Math.max(40, Math.min(185, ptT.vitals.hr + tx.hr));
+        ptT.vitals.bpSys = Math.max(60, Math.min(220, ptT.vitals.bpSys + tx.bp));
+        ptT.vitals.spo2 = Math.max(70, Math.min(100, ptT.vitals.spo2 + tx.spo2));
+        ptT.vitals.temp = Math.max(34, Math.min(41, ptT.vitals.temp + (tx.temp || 0)));
+        ptT.status = statusFromStability(ptT.stability);
+        ptT.mar = ptT.mar || [];
+        ptT.mar.unshift({ id: uid("mar"), ts: nowIso(), name: tx.name, stab: tx.stab });
+        toast("Administered: " + tx.name);
+        saveState(); render();
+      }
+    }
+    else if (act === "run-bundle") {
+      var b = BUNDLES.find(function (x) { return x.id === el.getAttribute("data-bundle"); });
+      var ptB = activePatient();
+      if (b && ptB) {
+        b.ids.forEach(function (id) {
+          var txB = allTreatments().find(function (t) { return t.id === id; });
+          if (txB) {
+            ptB.stability = Math.min(100, ptB.stability + txB.stab * 0.6);
+            ptB.mar.unshift({ id: uid("mar"), ts: nowIso(), name: txB.name + " (" + b.name + ")", stab: Math.round(txB.stab * 0.6) });
+          }
+        });
+        ptB.status = statusFromStability(ptB.stability);
+        toast("Executed bundle: " + b.name);
+        saveState(); render();
+      }
+    }
+    else if (act === "undo-mar") {
+      var ptU = activePatient();
+      if (ptU) {
+        ptU.mar = (ptU.mar || []).filter(function (m) { return m.id !== el.getAttribute("data-mar"); });
+        saveState(); render();
+      }
+    }
+    else if (act === "run-scan") {
+      if (ui.scanTimer) clearInterval(ui.scanTimer);
+      ui.scanProgress = 0;
+      SummitAudio.ensure();
+      ui.scanTimer = setInterval(function () {
+        ui.scanProgress = Math.min(100, ui.scanProgress + 5);
+        SummitAudio.scanPulse(ui.scanMode);
+        drawScanCanvas();
+        if (ui.scanProgress >= 100) { clearInterval(ui.scanTimer); ui.scanTimer = null; toast(ui.scanMode + " complete."); }
+      }, 180);
+    }
+    // Admin CRUD
+    else if (act === "ad-save-settings") {
+      state.settings.brandName = document.getElementById("ad-brand").value.trim() || state.settings.brandName;
+      state.settings.tagline = document.getElementById("ad-tag").value.trim();
+      state.settings.bannerText = document.getElementById("ad-banner").value.trim();
+      addAudit("Updated system settings & branding"); saveState(); render(); toast("Settings saved.");
+    }
+    else if (act === "ad-add-fac") {
+      var fn = document.getElementById("ad-fac-name").value.trim();
+      var ft = document.getElementById("ad-fac-type").value.trim() || "Clinic";
+      if (fn) { state.facilities.push({ id: uid("fac"), name: fn, type: ft, tier: 4, rooms: [] }); addAudit("Added facility: " + fn); saveState(); render(); }
+    }
+    else if (act === "ad-del-fac") {
+      state.facilities = state.facilities.filter(function (f) { return f.id !== el.getAttribute("data-fac"); });
+      saveState(); render();
+    }
+    else if (act === "ad-add-room") {
+      var fid = el.getAttribute("data-fac");
+      var facR = state.facilities.find(function (f) { return f.id === fid; });
+      var rl = (document.getElementById("ad-rm-" + fid).value || "").trim();
+      if (facR && rl) { facR.rooms.push({ id: uid("rm"), label: rl, patientId: null }); saveState(); render(); }
+    }
+    else if (act === "ad-add-unit") {
+      var cs = document.getElementById("ad-un-cs").value.trim();
+      var ty = document.getElementById("ad-un-type").value;
+      var po = document.getElementById("ad-un-post").value.trim() || "Headquarters";
+      if (cs) { state.units.push({ id: uid("un"), callsign: cs, type: ty, agencyId: "ag_ems", tier: ty === "TT-MED AV" ? 7 : 3, status: "In Service", posting: po, patientId: null, armedEscort: ty === "TT-MED AV" }); saveState(); render(); }
+    }
+    else if (act === "ad-del-unit") { state.units = state.units.filter(function (u) { return u.id !== el.getAttribute("data-unit"); }); saveState(); render(); }
+    else if (act === "ad-add-user") {
+      var uu = document.getElementById("ad-u-user").value.trim();
+      var unm = document.getElementById("ad-u-name").value.trim();
+      var upw = document.getElementById("ad-u-pass").value;
+      var url = document.getElementById("ad-u-role").value;
+      if (uu && upw) {
+        var sl = uid("salt");
+        state.users.push({ id: uid("usr"), username: uu, fullName: unm || uu, role: url, tier: url === "Manager" ? "Manager" : "Supervisor", division: url, salt: sl, hash: hashPassword(upw, sl), createdAt: nowIso() });
+        addAudit("Added staff user: " + uu + " (" + url + ")"); saveState(); render();
+      }
+    }
+    else if (act === "ad-del-user") { state.users = state.users.filter(function (u) { return u.id !== el.getAttribute("data-user"); }); saveState(); render(); }
+    else if (act === "bk-snap") {
+      state.snapshots.unshift({ id: uid("snap"), ts: nowIso(), size: JSON.stringify(state).length });
+      if (state.snapshots.length > 10) state.snapshots.length = 10;
+      saveState(); toast("Local snapshot saved.");
+    }
+    else if (act === "bk-export") {
+      try {
+        var blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "summitcare_backup.json";
+        a.click();
+      } catch (e) { toast("Export blocked by iframe sandbox."); }
+    }
+    else if (act === "bk-import") {
+      try {
+        var parsed = JSON.parse(document.getElementById("bk-import-txt").value || "");
+        state = migrateState(parsed);
+        saveState(); render(); toast("Backup restored.");
+      } catch (e) { toast("Invalid JSON backup."); }
+    }
+    else if (act === "cf-push") {
+      var uUrl = (document.getElementById("cf-url").value || "").replace(/\/+$/, "");
+      var uKey = document.getElementById("cf-key").value || DEFAULT_CF_KEY;
+      var uTok = document.getElementById("cf-tok").value || "";
+      state.settings.cfUrl = uUrl; state.settings.cfKey = uKey; saveState();
+      var hdrs = { "Content-Type": "application/json" };
+      if (uTok) hdrs.Authorization = "Bearer " + uTok;
+      fetch(uUrl + "/state?key=" + encodeURIComponent(uKey), { method: "PUT", headers: hdrs, body: JSON.stringify(state) })
+        .then(function (r) { toast(r.ok ? "Pushed to Cloudflare KV." : ("Cloudflare error: " + r.status)); })
+        .catch(function () { toast("Cloudflare push failed (check CORS/URL)."); });
+    }
+    else if (act === "cf-pull") {
+      var pUrl = (document.getElementById("cf-url").value || "").replace(/\/+$/, "");
+      var pKey = document.getElementById("cf-key").value || DEFAULT_CF_KEY;
+      var pTok = document.getElementById("cf-tok").value || "";
+      var ph = pTok ? { Authorization: "Bearer " + pTok } : {};
+      fetch(pUrl + "/state?key=" + encodeURIComponent(pKey), { method: "GET", headers: ph })
+        .then(function (r) { return r.json(); })
+        .then(function (d) { if (d && !d.error && !d.empty) { state = migrateState(d); checkNewCalls(); saveState(); render(); toast("Pulled from Cloudflare KV."); } else toast("No remote data found."); })
+        .catch(function () { toast("Cloudflare pull failed."); });
+    }
+  });
+
+  document.addEventListener("change", function (ev) {
+    var t = ev.target;
+    if (!t) return;
+    if (t.id === "sting-any") ui.stingAnywhere = t.checked;
+    else if (t.id === "clin-pt-sel") { ui.selectedPatientId = t.value; render(); }
+    else if (t.id === "scan-mode-sel") { ui.scanMode = t.value; drawScanCanvas(); }
+    else if (t.id === "tx-cat") { ui.txCat = t.value; render(); }
+    else if (t.id === "pt-tt-tier") { var pt = activePatient(); if (pt) { pt.ttTier = t.value; saveState(); render(); } }
+    else if (t.getAttribute("data-action") === "unit-status") {
+      var u = state.units.find(function (x) { return x.id === t.getAttribute("data-unit"); });
+      if (u) { u.status = t.value; saveState(); render(); }
+    }
+    else if (t.getAttribute("data-action") === "ttmed-tier") {
+      var ptt = getPatientById(t.getAttribute("data-patient"));
+      if (ptt) { ptt.ttTier = t.value; saveState(); render(); }
+    }
+    else if (t.id === "ri-on" || t.id === "ri-mild" || t.id === "ri-mod" || t.id === "ri-maj") {
+      var pri = activePatient();
+      if (pri && pri.randomIll) {
+        pri.randomIll.enabled = !!(document.getElementById("ri-on") || {}).checked;
+        pri.randomIll.mild = !!(document.getElementById("ri-mild") || {}).checked;
+        pri.randomIll.mod = !!(document.getElementById("ri-mod") || {}).checked;
+        pri.randomIll.maj = !!(document.getElementById("ri-maj") || {}).checked;
+        saveState(); render();
+      }
+    }
+  });
+
+  document.addEventListener("input", function (ev) {
+    var t = ev.target;
+    if (!t) return;
+    if (t.id === "tx-search") { ui.txSearch = t.value; render(); }
+    else if (t.id === "ri-sec") {
+      var pri = activePatient();
+      if (pri && pri.randomIll) { pri.randomIll.intervalSec = Number(t.value) || 120; pri.randomIll.remaining = pri.randomIll.intervalSec; saveState(); }
+    }
+    else if (t.getAttribute("data-vol")) {
+      SummitAudio.vols[t.getAttribute("data-vol")] = Number(t.value);
+      SummitAudio.applyGains();
+    }
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
